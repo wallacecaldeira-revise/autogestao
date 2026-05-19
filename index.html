@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoGestão · Grupo Revise</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f6f8;--surface:#fff;--surface2:#f1f3f6;--border:#e5e7eb;--border2:#d1d5db;
+  --text:#111827;--muted:#6b7280;--muted2:#9ca3af;
+  --green:#059669;--green-dim:#d1fae5;--green-mid:#10b981;
+  --amber:#d97706;--amber-dim:#fef3c7;
+  --red:#dc2626;--red-dim:#fee2e2;
+  --blue:#2563eb;--blue-dim:#dbeafe;--blue-mid:#3b82f6;
+  --teal:#0891b2;--teal-dim:#cffafe;
+  --purple:#7c3aed;--purple-dim:#ede9fe;
+  --coral:#ea580c;--coral-dim:#ffedd5;
+  --navy:#1e3a5f;
+  --font:'DM Sans',-apple-system,sans-serif;--mono:'DM Mono',monospace;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;min-height:100vh}
+.shell{display:flex;min-height:100vh}
+
+/* ─── SIDEBAR ─── */
+.sidebar{width:220px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:20px 0;position:sticky;top:0;height:100vh;overflow:hidden}
+.logo{padding:0 18px 18px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.logo-badge{font-size:9.5px;font-weight:600;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
+.logo-name{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.01em}
+.logo-sub{font-size:10.5px;color:var(--muted);margin-top:2px}
+.nav-section{padding:0 10px;margin-bottom:4px}
+.nav-label{font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);padding:0 8px;margin-bottom:5px;margin-top:14px;display:block}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:7px;color:var(--muted);cursor:pointer;font-size:12.5px;font-weight:400;transition:all .12s;margin-bottom:1px;user-select:none}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--blue-dim);color:var(--blue);font-weight:500}
+.nav-icon{width:15px;height:15px;flex-shrink:0;opacity:.75}
+.nav-item.active .nav-icon{opacity:1}
+.nav-badge{margin-left:auto;font-size:10px;font-weight:600;padding:1px 6px;border-radius:10px;background:var(--red-dim);color:var(--red)}
+.sidebar-footer{margin-top:auto;padding:14px 18px;border-top:1px solid var(--border)}
+.avatar-row{display:flex;align-items:center;gap:9px}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.avatar-name{font-size:12px;font-weight:500;color:var(--text)}
+.avatar-role{font-size:10.5px;color:var(--muted)}
+
+/* ─── MAIN ─── */
+.main{flex:1;overflow:auto;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:13px 26px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:20;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.page-title{font-size:16px;font-weight:600;color:var(--text)}
+.page-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.tb-date{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.tb-btn{display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .12s;font-family:var(--font)}
+.tb-btn:hover{background:var(--surface2)}
+.tb-btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tb-btn.primary:hover{background:#1d4ed8}
+
+/* ─── VIEW CONTAINERS ─── */
+.view{display:none;padding:22px 26px;flex:1}
+.view.active{display:block}
+.view-header{margin-bottom:20px}
+.view-title{font-size:18px;font-weight:700;color:var(--text)}
+.view-sub{font-size:13px;color:var(--muted);margin-top:3px}
+
+/* ─── METRIC CARDS ─── */
+.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;overflow:hidden}
+.metric-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--mc-color,var(--blue))}
+.mc-label{font-size:11.5px;color:var(--muted);font-weight:500;margin-bottom:8px}
+.mc-value{font-size:28px;font-weight:700;color:var(--text);line-height:1;font-family:var(--mono)}
+.mc-sub{font-size:11.5px;color:var(--muted);margin-top:5px}
+.mc-icon{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+
+/* ─── DASHBOARD GRID ─── */
+.dash-grid{display:grid;grid-template-columns:1fr 360px;gap:16px;margin-bottom:16px}
+.dash-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px}
+.dash-card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.dash-card-title small{font-size:11px;font-weight:400;color:var(--muted)}
+
+/* ─── DONUT CHART ─── */
+.donut-wrap{display:flex;align-items:center;gap:36px}
+.donut-legend{display:flex;flex-direction:column;gap:14px;flex:1}
+.legend-row{display:flex;align-items:center;gap:10px;font-size:13px}
+.legend-dot{width:13px;height:13px;border-radius:50%;flex-shrink:0}
+.legend-label{flex:1;color:var(--muted);font-weight:500}
+.legend-val{font-weight:700;font-family:var(--mono);color:var(--text);font-size:15px}
+.legend-pct{font-size:11.5px;color:var(--muted2);min-width:40px;text-align:right}
+
+/* ─── ROTEIRO DO DIA ─── */
+.roteiro-dia-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.roteiro-dia-item:last-child{border-bottom:none}
+.rd-hora{font-size:11.5px;font-family:var(--mono);font-weight:600;color:var(--blue);width:44px;flex-shrink:0;margin-top:2px}
+.rd-body .rd-nome{font-size:13px;font-weight:600;color:var(--text)}
+.rd-body .rd-obj{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+.rd-body .rd-link{font-size:11px;color:var(--blue);cursor:pointer;margin-top:4px;display:inline-block}
+.rd-body .rd-link:hover{text-decoration:underline}
+.risco-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.risco-item:last-child{border-bottom:none}
+.risco-item:hover .ri-name{color:var(--blue)}
+.ri-score{font-size:15px;font-weight:700;font-family:var(--mono);color:var(--red);width:36px;text-align:center;flex-shrink:0}
+.ri-body .ri-name{font-size:12.5px;font-weight:600;color:var(--text)}
+.ri-body .ri-pens{font-size:11px;color:var(--muted);margin-top:2px}
+.ri-badge{margin-left:auto;flex-shrink:0}
+
+/* ─── PILLAR BARS ─── */
+.pillar-row{display:flex;flex-direction:column;gap:10px}
+.pr-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.pr-label span:first-child{color:var(--muted);font-weight:500}
+.pr-label span:last-child{font-weight:600;font-family:var(--mono)}
+.pr-bar{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.pr-fill{height:100%;border-radius:4px;transition:width .4s}
+
+/* ─── ALERTS & ACTIVITY ─── */
+.alert-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.alert-item:last-child{border-bottom:none}
+.alert-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.alert-content .ac-name{font-size:12.5px;font-weight:500;color:var(--text)}
+.alert-content .ac-desc{font-size:11.5px;color:var(--muted);margin-top:1px}
+.act-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.act-item:last-child{border-bottom:none}
+.act-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.act-content .act-name{font-size:12.5px;font-weight:500;color:var(--text)}
+.act-content .act-meta{font-size:11px;color:var(--muted);margin-top:1px}
+
+/* ─── PHASE TABS ─── */
+.phase-tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:20px;padding-bottom:0}
+.phase-tab{padding:9px 16px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;display:flex;align-items:center;gap:7px;border-radius:6px 6px 0 0;user-select:none}
+.phase-tab:hover{color:var(--text);background:var(--surface2)}
+.phase-tab.active{color:var(--blue);border-bottom-color:var(--blue);background:var(--blue-dim)}
+.phase-tab .tab-count{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:8px;background:var(--surface2);color:var(--muted)}
+.phase-tab.active .tab-count{background:var(--blue-dim);color:var(--blue)}
+
+/* ─── KANBAN ─── */
+.kanban-board{display:flex;gap:14px;overflow-x:auto;padding-bottom:16px;min-height:520px;align-items:flex-start}
+.kanban-col{width:248px;flex-shrink:0;background:var(--surface2);border-radius:10px;display:flex;flex-direction:column;max-height:calc(100vh - 280px)}
+.kanban-col-hdr{padding:12px 14px 10px;display:flex;align-items:center;justify-content:space-between}
+.kch-title{font-size:12px;font-weight:600;color:var(--text)}
+.kch-count{font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;background:var(--surface);color:var(--muted)}
+.kanban-col-body{padding:0 10px 10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex:1}
+.kanban-col-accent{height:3px;border-radius:3px 3px 0 0;flex-shrink:0}
+
+.client-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px;cursor:pointer;transition:all .15s}
+.client-card:hover{border-color:var(--blue);box-shadow:0 3px 8px rgba(37,99,235,.12);transform:translateY(-1px)}
+.cc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:7px}
+.cc-name{font-size:12.5px;font-weight:600;color:var(--text);line-height:1.3}
+.cc-id{font-size:10px;font-family:var(--mono);color:var(--muted2);margin-top:2px}
+.cc-score{font-size:14px;font-weight:700;font-family:var(--mono);padding:2px 7px;border-radius:6px;flex-shrink:0;line-height:1.4}
+.cc-meta{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cc-meta .dot{width:3px;height:3px;border-radius:50%;background:var(--border2)}
+.cc-pens{display:flex;gap:4px;margin-top:7px;flex-wrap:wrap}
+.pen-dot{width:7px;height:7px;border-radius:50%;background:var(--red-dim);border:1.5px solid var(--red);flex-shrink:0;title:'Penalizador'}
+.cc-tag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;margin-top:6px;display:inline-block}
+.cc-pillars{display:flex;gap:4px;margin-top:8px}
+.cp-bar{flex:1;height:4px;border-radius:2px;background:var(--surface2)}
+.cp-fill{height:100%;border-radius:2px}
+.cp-label{font-size:8.5px;color:var(--muted2);margin-top:2px;text-align:center}
+
+/* ─── ROTEIRO ─── */
+.week-nav{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.wn-btn{padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-size:13px;transition:all .12s;font-family:var(--font)}
+.wn-btn:hover{background:var(--surface2)}
+.wn-range{font-size:13px;font-weight:600;color:var(--text)}
+.week-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.day-col{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.day-col.today{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+.day-hdr{padding:11px 13px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.day-name{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.day-num{font-size:20px;font-weight:700;font-family:var(--mono);color:var(--text);line-height:1}
+.day-hdr.today-hdr .day-num{color:var(--blue)}
+.day-body{padding:10px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:120px}
+.visit-item{background:var(--surface2);border-radius:7px;padding:9px 10px;position:relative;border-left:3px solid var(--blue)}
+.vi-time{font-size:10px;font-family:var(--mono);color:var(--muted);font-weight:500;margin-bottom:2px}
+.vi-client{font-size:12px;font-weight:600;color:var(--text)}
+.vi-obj{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4}
+.vi-del{position:absolute;top:7px;right:8px;font-size:14px;color:var(--muted2);cursor:pointer;line-height:1;padding:2px;transition:color .12s;background:none;border:none;font-family:inherit}
+.vi-del:hover{color:var(--red)}
+.add-visit-row{padding:8px 10px;margin-top:auto}
+.add-visit-btn{width:100%;padding:7px;border:1px dashed var(--border2);border-radius:7px;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;transition:all .12s;font-family:var(--font)}
+.add-visit-btn:hover{background:var(--blue-dim);border-color:var(--blue);color:var(--blue)}
+.add-visit-form{padding:10px;border-top:1px solid var(--border);background:var(--surface2)}
+.avf-row{margin-bottom:8px}
+.avf-label{font-size:11px;color:var(--muted);margin-bottom:3px;font-weight:500}
+.avf-input{width:100%;padding:6px 9px;border:1px solid var(--border);border-radius:6px;font-size:12px;font-family:var(--font);color:var(--text);background:var(--surface)}
+.avf-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(37,99,235,.1)}
+select.avf-input{cursor:pointer}
+.avf-actions{display:flex;gap:7px}
+.avf-save{flex:1;padding:7px;background:var(--blue);color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font)}
+.avf-cancel{padding:7px 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px;font-size:12px;cursor:pointer;font-family:var(--font)}
+
+/* ─── PLANOS DE AÇÃO ─── */
+.planos-filters{display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.pf-search{flex:1;min-width:200px;padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-size:12.5px;font-family:var(--font);color:var(--text)}
+.pf-search:focus{outline:none;border-color:var(--blue)}
+.pf-select{padding:8px 10px;border:1px solid var(--border);border-radius:7px;font-size:12.5px;font-family:var(--font);color:var(--text);background:var(--surface);cursor:pointer;min-width:130px}
+.pf-select:focus{outline:none;border-color:var(--blue)}
+.planos-summary{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.ps-badge{padding:5px 12px;border-radius:20px;font-size:11.5px;font-weight:600;cursor:pointer;transition:all .12s}
+.ps-badge:hover{opacity:.85}
+.plano-list{display:flex;flex-direction:column;gap:8px}
+.plano-item{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:14px 16px;display:flex;align-items:flex-start;gap:14px;cursor:pointer;transition:all .15s}
+.plano-item:hover{border-color:var(--blue-mid);box-shadow:0 2px 6px rgba(37,99,235,.08)}
+.pi-priority{width:12px;height:12px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.pi-body{flex:1;min-width:0}
+.pi-titulo{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+.pi-client{font-size:12px;color:var(--muted);margin-bottom:5px}
+.pi-desc{font-size:11.5px;color:var(--muted);line-height:1.45}
+.pi-meta{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.pi-tag{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--surface2);color:var(--muted)}
+.pi-prazo{font-size:11px;color:var(--muted);font-family:var(--mono);display:flex;align-items:center;gap:4px}
+.pi-consultor{font-size:11px;color:var(--muted)}
+.status-badge{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:5px;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.sb-aberto{background:var(--blue-dim);color:var(--blue)}
+.sb-andamento{background:var(--amber-dim);color:var(--amber)}
+.sb-concluido{background:var(--green-dim);color:var(--green)}
+.sb-pausado{background:var(--surface2);color:var(--muted)}
+
+/* ─── MODAL ─── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:32px 20px;overflow-y:auto}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:12px;width:680px;max-width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-hdr{display:flex;align-items:flex-start;justify-content:space-between;padding:20px 22px 16px;border-bottom:1px solid var(--border)}
+.modal-close{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--muted);flex-shrink:0;line-height:1}
+.modal-close:hover{background:var(--red-dim);color:var(--red);border-color:var(--red)}
+.modal-body{padding:18px 22px;max-height:70vh;overflow-y:auto;display:flex;flex-direction:column;gap:18px}
+.m-chs-row{display:flex;align-items:center;gap:16px;background:var(--surface2);border-radius:8px;padding:14px 16px}
+.m-chs-score{font-size:38px;font-weight:700;font-family:var(--mono);line-height:1}
+.m-chs-band{font-size:12px;font-weight:600;padding:3px 10px;border-radius:5px;margin-top:4px;display:inline-block}
+.m-pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1}
+.mp-item .mp-label{font-size:10px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.mp-item .mp-score{font-size:17px;font-weight:700;font-family:var(--mono)}
+.mp-item .mp-bar{height:5px;background:var(--surface2);border-radius:3px;margin-top:4px;overflow:hidden}
+.mp-item .mp-fill{height:100%;border-radius:3px}
+.modal-section{display:flex;flex-direction:column;gap:8px}
+.modal-section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.ms-title{font-size:13px;font-weight:700;color:var(--text)}
+.ms-count{font-size:11px;font-weight:600;padding:1px 7px;border-radius:8px;background:var(--surface2);color:var(--muted)}
+.pen-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;background:var(--red-dim);font-size:11.5px;color:var(--red);font-weight:500;margin:3px 4px 3px 0}
+.pen-chip-pts{font-size:10px;font-weight:700;opacity:.8}
+.plan-row{background:var(--surface2);border-radius:7px;padding:10px 12px;display:flex;align-items:flex-start;gap:10px}
+.plan-row .pr-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.plan-row .pr-title{font-size:12.5px;font-weight:600;color:var(--text);margin-bottom:2px}
+.plan-row .pr-desc{font-size:11.5px;color:var(--muted);line-height:1.4}
+.plan-row .pr-meta{display:flex;gap:8px;margin-top:5px;flex-wrap:wrap;align-items:center}
+.hist-row{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.hist-row:last-child{border-bottom:none}
+.hist-icon{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.hist-content .hc-acao{font-size:12.5px;font-weight:600;color:var(--text)}
+.hist-content .hc-notas{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+.hist-content .hc-meta{font-size:11px;color:var(--muted2);margin-top:4px}
+.empty-col{text-align:center;padding:24px 10px;color:var(--muted2);font-size:12px}
+
+/* ─── CHECK-IN / CHECK-OUT ─── */
+.checkin-bar{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:8px;margin-bottom:2px;flex-wrap:wrap}
+.checkin-bar.state-idle{background:var(--surface2)}
+.checkin-bar.state-active{background:#ecfdf5;border:1px solid #a7f3d0}
+.checkin-bar.state-done{background:var(--surface2)}
+.ci-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:7px;border:none;font-size:12.5px;font-weight:600;cursor:pointer;font-family:var(--font);transition:all .15s}
+.ci-btn.btn-in{background:var(--green);color:#fff}
+.ci-btn.btn-in:hover{background:#047857}
+.ci-btn.btn-out{background:var(--red);color:#fff}
+.ci-btn.btn-out:hover{background:#b91c1c}
+.ci-btn.btn-confirm{background:var(--blue);color:#fff}
+.ci-btn.btn-confirm:hover{background:#1d4ed8}
+.ci-btn.btn-cancel-sm{background:var(--surface);color:var(--muted);border:1px solid var(--border)}
+.ci-time{font-size:12.5px;font-weight:600;color:var(--text);font-family:var(--mono)}
+.ci-arrow{color:var(--muted);font-size:14px}
+.ci-motivo-sel{padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:12.5px;font-family:var(--font);color:var(--text);background:var(--surface);min-width:180px;cursor:pointer}
+.ci-motivo-sel:focus{outline:none;border-color:var(--blue)}
+.ci-done-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;background:var(--green-dim);color:var(--green);font-size:11.5px;font-weight:600}
+
+/* ─── MODAL INLINE FORMS ─── */
+.ms-plus{width:26px;height:26px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:400;color:var(--blue);line-height:1;transition:all .15s;flex-shrink:0}
+.ms-plus:hover{background:var(--blue-dim);border-color:var(--blue)}
+.inline-form{background:var(--surface2);border-radius:8px;padding:14px;margin-top:10px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--border)}
+.if-row{display:flex;gap:8px;flex-wrap:wrap}
+.if-field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:120px}
+.if-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.if-input{padding:7px 9px;border:1px solid var(--border);border-radius:6px;font-size:12.5px;font-family:var(--font);color:var(--text);background:var(--surface)}
+.if-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(37,99,235,.1)}
+textarea.if-input{resize:vertical;min-height:62px;line-height:1.45}
+.if-actions{display:flex;gap:8px;padding-top:2px}
+.if-save{padding:7px 16px;background:var(--blue);color:#fff;border:none;border-radius:6px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:var(--font)}
+.if-save:hover{background:#1d4ed8}
+.if-cancel{padding:7px 12px;background:var(--surface);border:1px solid var(--border);border-radius:6px;font-size:12.5px;cursor:pointer;font-family:var(--font)}
+
+/* ─── PAINEL ─── */
+.painel-gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.gauge-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;transition:box-shadow .15s}
+.gauge-card:hover{box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.gauge-card.gc-active{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.gc-title{font-size:13px;font-weight:700;color:var(--text)}
+.gc-sub{font-size:11px;color:var(--muted);text-align:center;line-height:1.4}
+.gc-meta{font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.painel-filter{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:18px}
+.pf-label{font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.pf-sel{padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:12.5px;font-family:var(--font);color:var(--text);background:var(--surface);cursor:pointer;min-width:unset}
+.pf-sel:focus{outline:none;border-color:var(--blue)}
+.pf-chip{padding:5px 12px;border-radius:20px;font-size:11.5px;font-weight:600;background:var(--blue-dim);color:var(--blue);white-space:nowrap}
+.pf-chip.current{background:var(--green-dim);color:var(--green)}
+.painel-tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:18px}
+.painel-tab{padding:9px 18px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;border-radius:6px 6px 0 0;user-select:none}
+.painel-tab:hover{color:var(--text);background:var(--surface2)}
+.painel-tab.active{color:var(--blue);border-bottom-color:var(--blue);background:var(--blue-dim)}
+.ind-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.ind-row:last-child{border-bottom:none}
+.ind-name{font-size:12.5px;font-weight:500;color:var(--text);min-width:160px;flex-shrink:0}
+.ind-bar-wrap{flex:1;display:flex;align-items:center;gap:10px}
+.ind-bar{flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.ind-bar-fill{height:100%;border-radius:4px;transition:width .5s}
+.ind-pct{font-size:12px;font-weight:700;font-family:var(--mono);min-width:38px;text-align:right}
+.ind-tag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;flex-shrink:0}
+.ind-vals{font-size:11px;color:var(--muted);min-width:120px;text-align:right;flex-shrink:0}
+.painel-detail{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px}
+.capac-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.capac-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface2)}
+.capac-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.capac-body{flex:1;min-width:0}
+.capac-nome{font-size:12px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.capac-meta{font-size:11px;color:var(--muted);margin-top:1px}
+.painel-summary-bar{display:flex;gap:12px;margin-bottom:16px;padding:14px 16px;background:var(--surface2);border-radius:8px;align-items:center;flex-wrap:wrap}
+.psb-item{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:80px}
+.psb-val{font-size:20px;font-weight:700;font-family:var(--mono);line-height:1}
+.psb-label{font-size:10.5px;color:var(--muted)}
+.psb-div{width:1px;height:36px;background:var(--border);flex-shrink:0}
+
+/* ─── DRAG & DROP ─── */
+.client-card[draggable=true]{cursor:grab}
+.client-card[draggable=true]:active{cursor:grabbing}
+.client-card.dragging{opacity:.3;transform:scale(.97);box-shadow:none}
+.kanban-col-body.drag-over{background:var(--blue-dim);outline:2px dashed var(--blue);outline-offset:-2px;border-radius:8px}
+.kanban-col-body.drag-over .empty-col{color:var(--blue)}
+.drag-handle{display:flex;justify-content:center;margin-bottom:5px;opacity:0;transition:opacity .15s}
+.client-card:hover .drag-handle{opacity:1}
+.drag-dots{display:flex;gap:2px;flex-wrap:wrap;width:14px}
+.drag-dots span{width:3px;height:3px;border-radius:50%;background:var(--muted2)}
+.visit-item[draggable=true]{cursor:grab}
+.visit-item[draggable=true]:active{cursor:grabbing}
+.visit-item.dragging{opacity:.3;transform:scale(.97)}
+.day-body.drag-over{background:var(--blue-dim);outline:2px dashed var(--blue);outline-offset:-2px;border-radius:8px;min-height:80px}
+
+/* ─── MISC ─── */
+.badge{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:4px}
+.badge-green{background:var(--green-dim);color:var(--green)}
+.badge-amber{background:var(--amber-dim);color:var(--amber)}
+.badge-red{background:var(--red-dim);color:var(--red)}
+.badge-blue{background:var(--blue-dim);color:var(--blue)}
+.badge-teal{background:var(--teal-dim);color:var(--teal)}
+.badge-purple{background:var(--purple-dim);color:var(--purple)}
+.badge-gray{background:var(--surface2);color:var(--muted)}
+.full-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px}
+.section-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:10px}
+
+/* ─── HAMBURGER ─── */
+.ham-btn{display:none;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid var(--border);border-radius:8px;background:var(--surface);cursor:pointer;font-size:20px;color:var(--text);flex-shrink:0;line-height:1;margin-right:8px}
+
+/* ─── SIDEBAR BACKDROP ─── */
+.sb-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99}
+.sb-backdrop.open{display:block}
+
+/* ─── BOTTOM NAV ─── */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--surface);border-top:1px solid var(--border);z-index:50;align-items:stretch}
+.bn-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:var(--muted);padding:6px 0;border-top:2px solid transparent;transition:all .15s;position:relative}
+.bn-item.active{color:var(--blue);border-top-color:var(--blue)}
+.bn-item svg{width:20px;height:20px;flex-shrink:0}
+.bn-label{font-size:10px;font-weight:500;line-height:1}
+.bn-badge{position:absolute;top:6px;right:calc(50% - 16px);font-size:9px;font-weight:700;background:var(--red);color:#fff;border-radius:8px;padding:1px 4px;line-height:1.2}
+
+/* ═══ TABLET (≤1080px) ═══ */
+@media(max-width:1080px){
+  .sidebar{width:64px}
+  .logo{padding:14px 0;display:flex;justify-content:center;align-items:center;border-bottom:1px solid var(--border);margin-bottom:12px;height:72px}
+  .logo-badge,.logo-name,.logo-sub{display:none}
+  .logo::after{content:'AG';font-size:16px;font-weight:700;color:var(--blue)}
+  .nav-section{padding:0 6px}
+  .nav-label{display:none}
+  .nav-item{justify-content:center;padding:11px 0;border-radius:10px}
+  .nav-item .nav-text,.nav-badge{display:none}
+  .nav-icon{width:20px;height:20px;opacity:.75}
+  .nav-item.active .nav-icon,.nav-item:hover .nav-icon{opacity:1}
+  .sidebar-footer{padding:10px 0;justify-content:center}
+  .avatar-name,.avatar-role{display:none}
+  .metrics-row{grid-template-columns:repeat(2,1fr)}
+  .view{padding:18px 20px}
+  .dash-grid{gap:12px}
+}
+
+/* ═══ MOBILE (≤768px) ═══ */
+@media(max-width:1080px){
+  .painel-gauges{grid-template-columns:repeat(2,1fr)}
+  .capac-grid{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+  /* Sidebar vira drawer deslizável */
+  .sidebar{position:fixed;top:0;left:0;height:100vh;z-index:100;transform:translateX(-100%);width:240px;transition:transform .28s cubic-bezier(.4,0,.2,1);box-shadow:4px 0 24px rgba(0,0,0,.15)}
+  .sidebar.open{transform:translateX(0)}
+  /* Restaura visual completo do sidebar quando aberto */
+  .sidebar.open .logo{display:block;padding:18px 18px 16px;height:auto}
+  .sidebar.open .logo-badge,.sidebar.open .logo-name,.sidebar.open .logo-sub{display:block}
+  .sidebar.open .logo::after{display:none}
+  .sidebar.open .nav-label{display:block;padding:0 8px}
+  .sidebar.open .nav-item{justify-content:flex-start;padding:8px 10px}
+  .sidebar.open .nav-item .nav-text{display:inline}
+  .sidebar.open .nav-badge{display:inline-flex}
+  .sidebar.open .nav-icon{width:16px;height:16px;opacity:.75}
+  .sidebar.open .sidebar-footer{padding:14px 18px;justify-content:flex-start}
+  .sidebar.open .avatar-name,.sidebar.open .avatar-role{display:block}
+  /* Nav default (collapsed) overrides */
+  .logo{display:none}
+  .nav-label{display:none}
+  .nav-item .nav-text{display:none}
+  .nav-badge{display:none}
+  /* Botão hamburguer */
+  .ham-btn{display:flex}
+  /* Bottom nav */
+  .bottom-nav{display:flex}
+  /* Main */
+  .main{padding-bottom:68px}
+  /* Topbar */
+  .topbar{padding:10px 12px;gap:8px}
+  .page-title{font-size:14px}
+  .page-sub{display:none}
+  .tb-date{display:none}
+  /* Views */
+  .view{padding:12px 12px 20px}
+  /* Metric cards: 2×2 */
+  .metrics-row{grid-template-columns:repeat(2,1fr);gap:10px}
+  .metric-card{padding:13px}
+  .mc-value{font-size:22px}
+  .mc-sub{font-size:10.5px}
+  .mc-icon{width:26px;height:26px;font-size:13px;top:11px;right:11px}
+  /* Dashboard grids: 1 coluna */
+  .dash-grid{grid-template-columns:1fr!important;gap:12px}
+  .dash-card{padding:14px}
+  /* Donut: empilha verticalmente */
+  .donut-wrap{flex-direction:column;align-items:center;gap:16px}
+  /* Kanban */
+  .painel-gauges{grid-template-columns:repeat(2,1fr);gap:10px}
+  .gauge-card{padding:14px 10px}
+  .painel-tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
+  .painel-tab{white-space:nowrap;padding:8px 12px;font-size:12px}
+  .capac-grid{grid-template-columns:1fr}
+  .ind-name{min-width:110px}
+  .ind-vals{display:none}
+  .psb-div{display:none}
+  .painel-summary-bar{gap:8px}
+  .phase-tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  .phase-tab{white-space:nowrap;padding:8px 12px;font-size:12px}
+  .tab-count{font-size:10px}
+  .kanban-board{min-height:360px}
+  .kanban-col{width:210px}
+  /* Roteiro semanal */
+  .week-nav{flex-wrap:wrap;gap:8px}
+  .wn-range{font-size:12px;order:-1;width:100%;text-align:center}
+  .week-grid{grid-template-columns:1fr;gap:12px}
+  /* Planos */
+  .planos-filters{flex-direction:column}
+  .pf-search,.pf-select{width:100%;min-width:unset}
+  .planos-summary{gap:7px}
+  .ps-badge{font-size:11px;padding:4px 10px}
+  /* Modal: sheet bottom */
+  .modal-overlay{padding:0!important;align-items:flex-end!important}
+  .modal{width:100%;border-radius:16px 16px 0 0;max-height:92vh}
+  .modal-hdr{padding:16px 16px 14px}
+  .modal-body{padding:14px 16px;max-height:75vh}
+  .m-chs-row{flex-direction:column;gap:12px}
+  .m-pillars{grid-template-columns:repeat(3,1fr)}
+  /* Alertas risco */
+  .ri-score{font-size:14px;width:30px}
+  /* Roteiro do dia */
+  .rd-hora{width:38px}
+}
+
+/* ═══ SMALL MOBILE (≤400px) ═══ */
+@media(max-width:400px){
+  .metrics-row{grid-template-columns:1fr}
+  .mc-value{font-size:26px}
+}
+</style>
+</head>
+<body>
+<div class="sb-backdrop" id="sb-backdrop" onclick="closeSidebar()"></div>
+<div class="shell">
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <div class="logo-badge">Grupo Revise</div>
+    <div class="logo-name">AutoGestão</div>
+    <div class="logo-sub">Rede de Vendas</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-item active" onclick="navigate('dashboard')" id="nav-dashboard">
+      <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span class="nav-text">Home</span>
+    </div>
+    <div class="nav-item" onclick="navigate('painel')" id="nav-painel">
+      <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><path d="M2 12V8l4-4 3 3 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="3" r="1.5" fill="currentColor"/></svg>
+      <span class="nav-text">Painel</span>
+    </div>
+    <div class="nav-item" onclick="navigate('gestao')" id="nav-gestao">
+      <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><circle cx="6" cy="5" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M1 13c0-2.76 2.24-5 5-5s5 2.24 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11 7c1.66 0 3 1.34 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13.5 4.5a1.5 1.5 0 100 0z" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span class="nav-text">Gestão de Clientes</span>
+      <span class="nav-badge" id="nav-risco-count">7</span>
+    </div>
+    <span class="nav-label">Planejamento</span>
+    <div class="nav-item" onclick="navigate('roteiro')" id="nav-roteiro">
+      <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5 1v4M11 1v4M2 7h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span class="nav-text">Roteiro da Semana</span>
+    </div>
+    <div class="nav-item" onclick="navigate('planos')" id="nav-planos">
+      <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><path d="M3 3h10v10H3z" stroke="currentColor" stroke-width="1.5" rx="1"/><path d="M5 6h6M5 9h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span class="nav-text">Planos de Ação</span>
+      <span class="nav-badge" id="nav-planos-count">8</span>
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="avatar-row">
+      <div class="avatar">RL</div>
+      <div>
+        <div class="avatar-name">Rafael Lima</div>
+        <div class="avatar-role">Consultor Comercial</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="ham-btn" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+      <div id="topbar-content">
+        <div class="page-title">Home</div>
+        <div class="page-sub" id="topbar-date"></div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="tb-date" id="today-label"></span>
+    </div>
+  </div>
+
+  <div style="flex:1;overflow:auto">
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard"></div>
+    <!-- PAINEL -->
+    <div class="view" id="view-painel"></div>
+    <!-- GESTÃO -->
+    <div class="view" id="view-gestao"></div>
+    <!-- ROTEIRO -->
+    <div class="view" id="view-roteiro"></div>
+    <!-- PLANOS -->
+    <div class="view" id="view-planos"></div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ BOTTOM NAV (mobile) ═══ -->
+<nav class="bottom-nav" id="bottom-nav">
+  <div class="bn-item active" id="bn-dashboard" onclick="navigate('dashboard')">
+    <svg fill="none" viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+    <span class="bn-label">Home</span>
+  </div>
+  <div class="bn-item" id="bn-painel" onclick="navigate('painel')">
+    <svg fill="none" viewBox="0 0 16 16"><path d="M2 12V8l4-4 3 3 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="3" r="1.5" fill="currentColor"/></svg>
+    <span class="bn-label">Painel</span>
+  </div>
+  <div class="bn-item" id="bn-gestao" onclick="navigate('gestao')">
+    <svg fill="none" viewBox="0 0 16 16"><circle cx="6" cy="5" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M1 13c0-2.76 2.24-5 5-5s5 2.24 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span class="bn-label">Clientes</span>
+    <span class="bn-badge" id="bn-risco-count">7</span>
+  </div>
+  <div class="bn-item" id="bn-roteiro" onclick="navigate('roteiro')">
+    <svg fill="none" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5 1v4M11 1v4M2 7h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span class="bn-label">Roteiro</span>
+  </div>
+  <div class="bn-item" id="bn-planos" onclick="navigate('planos')">
+    <svg fill="none" viewBox="0 0 16 16"><path d="M3 3h10v10H3z" stroke="currentColor" stroke-width="1.5" rx="1"/><path d="M5 6h6M5 9h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span class="bn-label">Planos</span>
+    <span class="bn-badge" id="bn-planos-count">8</span>
+  </div>
+</nav>
+
+<!-- ═══ MODAL ═══ -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-box">
+    <div class="modal-hdr" id="modal-hdr"></div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════
+   DATA
+════════════════════════════════════════════════ */
+const PEN_MAP={'Inadimplência em Aberto':20,'Queda de Faturamento 3+ meses':15,'Ausência Mobato 15d+':15,'Ausência de Visita 60d+':10};
+
+const CLIENTS=[
+  {id:'GR-001',nome:'Concessionária Alfa',consultor:'Rafael Lima',cidade:'São Paulo, SP',brazzo:88,mobato:82,rel:79,sat:90,pen:[]},
+  {id:'GR-002',nome:'Auto Estrela',consultor:'Carla Mendes',cidade:'Campinas, SP',brazzo:72,mobato:68,rel:71,sat:65,pen:[]},
+  {id:'GR-003',nome:'Revenda Prime',consultor:'João Souza',cidade:'Ribeirão Preto, SP',brazzo:55,mobato:40,rel:48,sat:60,pen:['Queda de Faturamento 3+ meses']},
+  {id:'GR-004',nome:'Grupo Motovida',consultor:'Ana Costa',cidade:'Goiânia, GO',brazzo:30,mobato:20,rel:25,sat:35,pen:['Inadimplência em Aberto','Ausência Mobato 15d+']},
+  {id:'GR-005',nome:'Mega Auto',consultor:'Rafael Lima',cidade:'São Paulo, SP',brazzo:91,mobato:88,rel:85,sat:95,pen:[]},
+  {id:'GR-006',nome:'Centro Automotivo Sul',consultor:'Carla Mendes',cidade:'Florianópolis, SC',brazzo:45,mobato:52,rel:38,sat:50,pen:['Ausência de Visita 60d+']},
+  {id:'GR-007',nome:'Auto Norte',consultor:'Pedro Alves',cidade:'Belém, PA',brazzo:20,mobato:15,rel:18,sat:25,pen:['Inadimplência em Aberto','Queda de Faturamento 3+ meses','Ausência Mobato 15d+']},
+  {id:'GR-008',nome:'Veículos Express',consultor:'João Souza',cidade:'Porto Alegre, RS',brazzo:65,mobato:70,rel:60,sat:72,pen:[]},
+  {id:'GR-009',nome:'Nova Frota',consultor:'Ana Costa',cidade:'Brasília, DF',brazzo:0,mobato:0,rel:0,sat:0,pen:[],ativacao:true,stage:'mobato',diasAtivacao:32},
+  {id:'GR-010',nome:'Auto Flash',consultor:'Pedro Alves',cidade:'Recife, PE',brazzo:38,mobato:30,rel:35,sat:40,pen:['Ausência de Visita 60d+']},
+  {id:'GR-011',nome:'Multimarcas SP',consultor:'Rafael Lima',cidade:'São Paulo, SP',brazzo:78,mobato:75,rel:68,sat:80,pen:[]},
+  {id:'GR-012',nome:'Giro Automotivo',consultor:'Carla Mendes',cidade:'Salvador, BA',brazzo:50,mobato:55,rel:45,sat:48,pen:['Queda de Faturamento 3+ meses']},
+  {id:'GR-013',nome:'Auto Rio',consultor:'João Souza',cidade:'Rio de Janeiro, RJ',brazzo:82,mobato:79,rel:74,sat:85,pen:[]},
+  {id:'GR-014',nome:'Top Veículos',consultor:'Ana Costa',cidade:'Curitiba, PR',brazzo:0,mobato:0,rel:0,sat:0,pen:[],ativacao:true,stage:'diagnostico',diasAtivacao:12},
+  {id:'GR-015',nome:'Speed Car',consultor:'Pedro Alves',cidade:'Fortaleza, CE',brazzo:28,mobato:22,rel:30,sat:33,pen:['Inadimplência em Aberto']},
+  {id:'GR-016',nome:'Rede Automotiva MG',consultor:'Rafael Lima',cidade:'Belo Horizonte, MG',brazzo:60,mobato:65,rel:58,sat:62,pen:[]},
+  {id:'GR-017',nome:'Carros & Cia',consultor:'Carla Mendes',cidade:'Manaus, AM',brazzo:74,mobato:71,rel:66,sat:76,pen:[]},
+];
+
+const PROSP=[
+  {id:'PR-001',nome:'Grupo Atlas',consultor:'Rafael Lima',cidade:'São Paulo, SP',stage:'leads',interesse:'Brazzo + Mobato',valorPot:'R$ 8.400/mês',segmento:'Multimarcas'},
+  {id:'PR-002',nome:'Auto Premier',consultor:'Carla Mendes',cidade:'Campinas, SP',stage:'propostas',interesse:'Brazzo',valorPot:'R$ 5.200/mês',segmento:'Monoconcessionária'},
+  {id:'PR-003',nome:'Veículos Sul',consultor:'João Souza',cidade:'Curitiba, PR',stage:'negociacao',interesse:'Brazzo + Mobato',valorPot:'R$ 12.000/mês',segmento:'Rede Regional'},
+  {id:'PR-004',nome:'Top Car BH',consultor:'Pedro Alves',cidade:'Belo Horizonte, MG',stage:'visitas',interesse:'Mobato',valorPot:'R$ 3.800/mês',segmento:'Monoconcessionária'},
+];
+
+const PERDAS=[
+  {id:'PD-001',nome:'Motor Classy',consultor:'Carla Mendes',cidade:'São Paulo, SP',stage:'analise',cancelado:'28/04/2026',diasCancelado:17,motivo:'Insatisfação com suporte técnico',motivoCat:'Satisfação'},
+  {id:'PD-002',nome:'Auto Belo',consultor:'Rafael Lima',cidade:'Belo Horizonte, MG',stage:'reversao',cancelado:'01/04/2026',diasCancelado:44,motivo:'Redução de custos operacionais',motivoCat:'Financeiro'},
+];
+
+const PLANOS={
+  'GR-001':[{titulo:'Expansão Mix Brazzo',desc:'Ampliar oferta de produtos químicos e homologados para atingir meta trimestral.',status:'andamento',prioridade:'media',consultor:'Rafael Lima',prazo:'30/06/2026',tipo:'Comercial'},{titulo:'Implantação Mobato — Módulo Relatórios',desc:'Ativar módulo de relatórios gerenciais e treinar equipe de pós-vendas.',status:'aberto',prioridade:'baixa',consultor:'Rafael Lima',prazo:'15/07/2026',tipo:'Digital'}],
+  'GR-002':[{titulo:'Recuperação NPS',desc:'Aplicar pesquisa de satisfação 30 dias após última entrega e criar plano corretivo.',status:'andamento',prioridade:'media',consultor:'Carla Mendes',prazo:'20/05/2026',tipo:'Satisfação'}],
+  'GR-003':[{titulo:'Reverter Queda de Faturamento',desc:'Visita semanal nas próximas 4 semanas para diagnóstico e reativação de pedidos Brazzo.',status:'andamento',prioridade:'alta',consultor:'João Souza',prazo:'30/04/2026',tipo:'Comercial'},{titulo:'Aumento Adoção Mobato',desc:'Meta: elevar % de OS registradas no sistema de 40% para 70% em 60 dias.',status:'aberto',prioridade:'media',consultor:'João Souza',prazo:'15/06/2026',tipo:'Digital'}],
+  'GR-004':[{titulo:'Plano de Resgate — Inadimplência',desc:'Negociação de débito em aberto com área financeira. Prazo máximo: 15 dias.',status:'aberto',prioridade:'alta',consultor:'Ana Costa',prazo:'15/04/2026',tipo:'Financeiro'},{titulo:'Reativação Mobato',desc:'Cliente sem acesso há 22 dias. Reativar credenciais e realizar treinamento emergencial.',status:'aberto',prioridade:'alta',consultor:'Ana Costa',prazo:'12/04/2026',tipo:'Digital'},{titulo:'Reunião Diretoria',desc:'Alinhamento com gestor sobre continuidade do contrato.',status:'andamento',prioridade:'alta',consultor:'Ana Costa',prazo:'18/04/2026',tipo:'Relacionamento'}],
+  'GR-005':[{titulo:'Campanha Motivacional Q2',desc:'Programa de incentivo para equipe de vendas — metas trimestrais Brazzo.',status:'concluido',prioridade:'media',consultor:'Rafael Lima',prazo:'31/03/2026',tipo:'Relacionamento'},{titulo:'Prestação de Contas Q1',desc:'Reunião de gestão com apresentação de resultados e metas do próximo trimestre.',status:'concluido',prioridade:'baixa',consultor:'Rafael Lima',prazo:'15/04/2026',tipo:'Gestão'}],
+  'GR-006':[{titulo:'Retomada de Visitas',desc:'Agendar visita imediata — cliente sem visita há 67 dias. Diagnóstico completo.',status:'aberto',prioridade:'alta',consultor:'Carla Mendes',prazo:'10/04/2026',tipo:'Relacionamento'},{titulo:'Treinamento Técnica de Vendas',desc:'Workshop de 4 horas sobre técnicas de venda consultiva para equipe comercial.',status:'pausado',prioridade:'media',consultor:'Carla Mendes',prazo:'30/05/2026',tipo:'Treinamento'}],
+  'GR-007':[{titulo:'Plano de Resgate Crítico',desc:'Inadimplência + queda faturamento + ausência sistema. Escalada para gerência regional.',status:'aberto',prioridade:'alta',consultor:'Pedro Alves',prazo:'08/04/2026',tipo:'Financeiro'},{titulo:'Reativação de Conta',desc:'Liberar acesso ao Mobato e realizar onboarding completo de módulos.',status:'aberto',prioridade:'alta',consultor:'Pedro Alves',prazo:'09/04/2026',tipo:'Digital'}],
+  'GR-008':[{titulo:'Implantação Módulo Financeiro',desc:'Expandir uso do Mobato para controle financeiro integrado com DMS.',status:'andamento',prioridade:'media',consultor:'João Souza',prazo:'31/05/2026',tipo:'Digital'}],
+  'GR-009':[{titulo:'Onboarding Fase 1 — Diagnóstico',desc:'Levantamento completo da operação: processos, sistemas e equipe.',status:'concluido',prioridade:'alta',consultor:'Ana Costa',prazo:'01/04/2026',tipo:'Ativação'},{titulo:'Onboarding Fase 2 — Implantação Tecnologias',desc:'Instalação e configuração do Mobato. Prazo: 15 dias corridos.',status:'andamento',prioridade:'alta',consultor:'Ana Costa',prazo:'20/04/2026',tipo:'Ativação'},{titulo:'Onboarding Fase 3 — Venda Brazzo',desc:'Apresentar catálogo e fechar primeiro pedido Brazzo.',status:'aberto',prioridade:'media',consultor:'Ana Costa',prazo:'30/04/2026',tipo:'Ativação'}],
+  'GR-010':[{titulo:'Retomada de Visitas',desc:'Agendar visita prioritária — 72 dias sem visita do consultor.',status:'aberto',prioridade:'alta',consultor:'Pedro Alves',prazo:'10/04/2026',tipo:'Relacionamento'},{titulo:'Análise de Abandono',desc:'Identificar motivo do baixo engajamento e criar plano de reengajamento.',status:'andamento',prioridade:'alta',consultor:'Pedro Alves',prazo:'25/04/2026',tipo:'Relacionamento'}],
+  'GR-011':[{titulo:'Expansão Linha Acessórios',desc:'Proposta comercial para ampliar mix de acessórios — potencial +R$12k/mês.',status:'andamento',prioridade:'media',consultor:'Rafael Lima',prazo:'15/05/2026',tipo:'Comercial'}],
+  'GR-012':[{titulo:'Reverter Queda de Faturamento',desc:'Análise de sell-out e plano de reposição de estoque crítico.',status:'andamento',prioridade:'alta',consultor:'Carla Mendes',prazo:'30/04/2026',tipo:'Comercial'},{titulo:'Treinamento de Produto',desc:'Capacitação da equipe comercial nos diferenciais dos produtos Brazzo.',status:'aberto',prioridade:'media',consultor:'Carla Mendes',prazo:'20/05/2026',tipo:'Treinamento'}],
+  'GR-013':[{titulo:'Prestação de Contas Q1',desc:'Reunião de resultados com diretoria — pauta: crescimento 18% vs Q1/2025.',status:'concluido',prioridade:'baixa',consultor:'João Souza',prazo:'10/04/2026',tipo:'Gestão'}],
+  'GR-014':[{titulo:'Onboarding Fase 1 — Diagnóstico',desc:'Mapeamento de processos e perfil da concessionária.',status:'andamento',prioridade:'alta',consultor:'Ana Costa',prazo:'15/04/2026',tipo:'Ativação'},{titulo:'Onboarding Fase 2 — Implantação',desc:'Configuração do ambiente Mobato e treinamento inicial.',status:'aberto',prioridade:'alta',consultor:'Ana Costa',prazo:'30/04/2026',tipo:'Ativação'}],
+  'GR-015':[{titulo:'Regularização Financeira',desc:'Acordo de parcelamento da inadimplência em aberto. Prazo: 7 dias úteis.',status:'aberto',prioridade:'alta',consultor:'Pedro Alves',prazo:'15/04/2026',tipo:'Financeiro'},{titulo:'Visita de Diagnóstico',desc:'Entender causas do baixo score e mapear oportunidades de melhoria.',status:'andamento',prioridade:'alta',consultor:'Pedro Alves',prazo:'12/04/2026',tipo:'Relacionamento'}],
+  'GR-016':[{titulo:'Treinamento Técnico Brazzo',desc:'Capacitação em linha de produtos químicos — foco em conversão no balcão.',status:'concluido',prioridade:'media',consultor:'Rafael Lima',prazo:'31/03/2026',tipo:'Treinamento'},{titulo:'Expansão Logins Ativos',desc:'Aumentar usuários ativos no Mobato de 3 para 8 colaboradores.',status:'andamento',prioridade:'media',consultor:'Rafael Lima',prazo:'30/05/2026',tipo:'Digital'}],
+  'GR-017':[{titulo:'Campanha Motivacional — Equipe Vendas',desc:'Desafio de metas com premiação trimestral integrado ao Mobato.',status:'andamento',prioridade:'media',consultor:'Carla Mendes',prazo:'30/06/2026',tipo:'Relacionamento'}],
+};
+
+const HISTORICO={
+  'GR-001':[{acao:'Visita presencial realizada',notas:'Reunião com gerente comercial e pós-vendas. Alinhamento de metas Q2.',consultor:'Rafael Lima',quando:'05/04/2026',tipo:'Visita'},{acao:'Treinamento de Técnica de Vendas',notas:'Workshop com equipe de vendas — 12 participantes. Avaliação: 9.2/10.',consultor:'Rafael Lima',quando:'22/03/2026',tipo:'Treinamento'},{acao:'Pedido Brazzo registrado',notas:'Pedido #BRZ-2841 — R$ 18.400 em químicos e acessórios.',consultor:'Rafael Lima',quando:'10/03/2026',tipo:'Comercial'}],
+  'GR-002':[{acao:'Pesquisa NPS aplicada',notas:'NPS = 65. Agilidade na entrega (+) e suporte técnico (−).',consultor:'Carla Mendes',quando:'28/03/2026',tipo:'Satisfação'},{acao:'Visita presencial realizada',notas:'Diagnóstico do pós-vendas. Gap no uso do Mobato para OS identificado.',consultor:'Carla Mendes',quando:'15/03/2026',tipo:'Visita'}],
+  'GR-003':[{acao:'Alerta de queda de faturamento gerado',notas:'3 meses consecutivos abaixo da meta. Plano de resgate acionado.',consultor:'João Souza',quando:'01/04/2026',tipo:'Alerta'},{acao:'Visita emergencial realizada',notas:'Problema de mix identificado. Proposta de diversificação enviada.',consultor:'João Souza',quando:'28/03/2026',tipo:'Visita'}],
+  'GR-004':[{acao:'Escalada para Gerência Regional',notas:'Cliente com 3 sinais de risco simultâneos. Gerente regional notificado.',consultor:'Ana Costa',quando:'06/04/2026',tipo:'Alerta'},{acao:'Tentativa de contato — sem retorno',notas:'3 tentativas por WhatsApp e 1 ligação sem resposta.',consultor:'Ana Costa',quando:'03/04/2026',tipo:'Contato'}],
+  'GR-005':[{acao:'Prestação de Contas Q1 realizada',notas:'CHS 91 pts, faturamento +22% vs Q1/2025.',consultor:'Rafael Lima',quando:'07/04/2026',tipo:'Gestão'},{acao:'Pedido Brazzo — recorde mensal',notas:'Pedido #BRZ-2899 — R$ 34.700. Maior pedido do histórico.',consultor:'Rafael Lima',quando:'20/03/2026',tipo:'Comercial'}],
+  'GR-006':[{acao:'Plano de visitas criado',notas:'67 dias sem visita. Plano de retomada com 4 visitas nas próximas 4 semanas.',consultor:'Carla Mendes',quando:'05/04/2026',tipo:'Planejamento'},{acao:'Treinamento pausado',notas:'Workshop pausado por solicitação do cliente — reaberto para junho.',consultor:'Carla Mendes',quando:'01/03/2026',tipo:'Treinamento'}],
+  'GR-007':[{acao:'Plano de resgate crítico aberto',notas:'Aprovado pela gerência regional. Prazo: 10 dias úteis.',consultor:'Pedro Alves',quando:'07/04/2026',tipo:'Alerta'},{acao:'Sistema Mobato bloqueado por inadimplência',notas:'Acesso suspenso após 30 dias de inadimplência.',consultor:'Pedro Alves',quando:'01/04/2026',tipo:'Financeiro'}],
+  'GR-008':[{acao:'Módulo Financeiro iniciado',notas:'Reunião de kickoff com TI e financeiro. Cronograma definido.',consultor:'João Souza',quando:'04/04/2026',tipo:'Digital'},{acao:'Visita presencial realizada',notas:'92% das OS registradas no Mobato — excelente aderência.',consultor:'João Souza',quando:'20/03/2026',tipo:'Visita'}],
+  'GR-009':[{acao:'Fase 1 de Ativação concluída',notas:'Diagnóstico: 2 marcas, 18 funcionários, foco em pós-vendas.',consultor:'Ana Costa',quando:'01/04/2026',tipo:'Ativação'},{acao:'Contrato assinado',notas:'Contrato Brazzo + Mobato assinado. Vigência: 12 meses.',consultor:'Ana Costa',quando:'15/03/2026',tipo:'Comercial'}],
+  'GR-010':[{acao:'Alerta de ausência gerado',notas:'72 dias sem visita do consultor. Coordenador notificado.',consultor:'Pedro Alves',quando:'06/04/2026',tipo:'Alerta'},{acao:'Visita cancelada pelo cliente',notas:'Cliente cancelou visita agendada para 20/03 sem reagendamento.',consultor:'Pedro Alves',quando:'20/03/2026',tipo:'Contato'}],
+  'GR-011':[{acao:'Proposta comercial enviada',notas:'Expansão linha acessórios — R$ 12k/mês de potencial incremental.',consultor:'Rafael Lima',quando:'04/04/2026',tipo:'Comercial'},{acao:'Treinamento Técnico realizado',notas:'Manutenção preventiva Brazzo — 8 técnicos participaram.',consultor:'Rafael Lima',quando:'18/03/2026',tipo:'Treinamento'}],
+  'GR-012':[{acao:'Análise de sell-out realizada',notas:'Queda concentrada em produtos de consumo. Mix desatualizado.',consultor:'Carla Mendes',quando:'05/04/2026',tipo:'Comercial'},{acao:'Visita presencial realizada',notas:'Histórico de pedidos dos últimos 6 meses levantado.',consultor:'Carla Mendes',quando:'28/03/2026',tipo:'Visita'}],
+  'GR-013':[{acao:'Prestação de Contas Q1 realizada',notas:'CHS: 82 pts (+5 vs Q4/2025). Crescimento 18% no faturamento Brazzo.',consultor:'João Souza',quando:'10/04/2026',tipo:'Gestão'},{acao:'Campanha Q1 encerrada',notas:'100% de participação. NPS subiu de 75 para 85.',consultor:'João Souza',quando:'31/03/2026',tipo:'Campanha'}],
+  'GR-014':[{acao:'Diagnóstico inicial realizado',notas:'Mapeados processos de pós-vendas e gestão de peças.',consultor:'Ana Costa',quando:'03/04/2026',tipo:'Ativação'},{acao:'Apresentação do ecossistema',notas:'Brazzo e Mobato apresentados para diretoria da concessionária.',consultor:'Ana Costa',quando:'20/03/2026',tipo:'Ativação'}],
+  'GR-015':[{acao:'Visita de diagnóstico realizada',notas:'Score 23 pts. Problemas de gestão e comunicação interna.',consultor:'Pedro Alves',quando:'06/04/2026',tipo:'Visita'},{acao:'Notificação de inadimplência enviada',notas:'Prazo: 7 dias úteis para regularização.',consultor:'Pedro Alves',quando:'01/04/2026',tipo:'Financeiro'}],
+  'GR-016':[{acao:'Treinamento Técnico Brazzo concluído',notas:'8 técnicos capacitados em produtos da linha química. Avaliação: 8.8/10.',consultor:'Rafael Lima',quando:'31/03/2026',tipo:'Treinamento'},{acao:'Expansão de acessos Mobato iniciada',notas:'3 novos usuários cadastrados. Meta: 8 usuários até maio.',consultor:'Rafael Lima',quando:'15/03/2026',tipo:'Digital'}],
+  'GR-017':[{acao:'Campanha motivacional lançada',notas:'Desafio trimestral com premiação em produtos Brazzo.',consultor:'Carla Mendes',quando:'04/04/2026',tipo:'Campanha'},{acao:'Visita presencial realizada',notas:'Cliente satisfeito. Renovação prevista para Jul/2026.',consultor:'Carla Mendes',quando:'22/03/2026',tipo:'Visita'}],
+};
+
+/* ════ PAINEL — DADOS DOS INDICADORES ════════════════════════ */
+const BRAZZO_DATA=[
+  {id:'GR-001',obj:20000,real:18400},{id:'GR-002',obj:15000,real:12300},
+  {id:'GR-003',obj:18000,real:9200}, {id:'GR-004',obj:12000,real:2100},
+  {id:'GR-005',obj:35000,real:34700},{id:'GR-006',obj:10000,real:4800},
+  {id:'GR-007',obj:8000, real:0},    {id:'GR-008',obj:20000,real:16500},
+  {id:'GR-010',obj:14000,real:5200}, {id:'GR-011',obj:22000,real:19800},
+  {id:'GR-012',obj:16000,real:8700}, {id:'GR-013',obj:28000,real:24400},
+  {id:'GR-015',obj:10000,real:1200}, {id:'GR-016',obj:18000,real:14200},
+  {id:'GR-017',obj:20000,real:17800},
+];
+const MOBATO_DATA=[
+  {id:'GR-001',obj:80,real:85},{id:'GR-002',obj:80,real:72},
+  {id:'GR-003',obj:80,real:40},{id:'GR-004',obj:80,real:5},
+  {id:'GR-005',obj:80,real:92},{id:'GR-006',obj:80,real:52},
+  {id:'GR-007',obj:80,real:0}, {id:'GR-008',obj:80,real:92},
+  {id:'GR-010',obj:80,real:30},{id:'GR-011',obj:80,real:78},
+  {id:'GR-012',obj:80,real:55},{id:'GR-013',obj:80,real:79},
+  {id:'GR-015',obj:80,real:22},{id:'GR-016',obj:80,real:65},
+  {id:'GR-017',obj:80,real:76},
+];
+const RELAC_DATA=[
+  {id:'GR-001',requerido:1,realizado:1,ultima:'05/04/2026',tipo:'Visita',ok:true},
+  {id:'GR-002',requerido:1,realizado:1,ultima:'28/03/2026',tipo:'Visita',ok:true},
+  {id:'GR-003',requerido:2,realizado:2,ultima:'28/03/2026',tipo:'Visita + Acomp.',ok:true},
+  {id:'GR-004',requerido:2,realizado:1,ultima:'06/04/2026',tipo:'Contato',ok:false},
+  {id:'GR-005',requerido:1,realizado:1,ultima:'07/04/2026',tipo:'Gestão',ok:true},
+  {id:'GR-006',requerido:1,realizado:0,ultima:'—',tipo:'—',ok:false},
+  {id:'GR-007',requerido:2,realizado:1,ultima:'07/04/2026',tipo:'Alerta',ok:false},
+  {id:'GR-008',requerido:1,realizado:1,ultima:'04/04/2026',tipo:'Visita',ok:true},
+  {id:'GR-010',requerido:1,realizado:1,ultima:'06/04/2026',tipo:'Alerta',ok:true},
+  {id:'GR-011',requerido:1,realizado:1,ultima:'04/04/2026',tipo:'Proposta',ok:true},
+  {id:'GR-012',requerido:2,realizado:2,ultima:'05/04/2026',tipo:'Visita + Análise',ok:true},
+  {id:'GR-013',requerido:1,realizado:1,ultima:'10/04/2026',tipo:'Gestão',ok:true},
+  {id:'GR-015',requerido:2,realizado:2,ultima:'06/04/2026',tipo:'Visita + Notif.',ok:true},
+  {id:'GR-016',requerido:1,realizado:1,ultima:'31/03/2026',tipo:'Treinamento',ok:true},
+  {id:'GR-017',requerido:1,realizado:1,ultima:'04/04/2026',tipo:'Campanha',ok:true},
+];
+const CAPAC_DATA={
+  total:12,
+  modulos:[
+    {nome:'Técnica de Vendas Consultiva',status:'concluido',data:'12/03/2026',cat:'Vendas'},
+    {nome:'Conhecimento de Produtos Brazzo',status:'concluido',data:'20/03/2026',cat:'Produto'},
+    {nome:'Gestão de Carteira de Clientes',status:'concluido',data:'01/04/2026',cat:'Gestão'},
+    {nome:'Mobato — Módulo Básico',status:'concluido',data:'05/04/2026',cat:'Digital'},
+    {nome:'Negociação e Fechamento',status:'concluido',data:'10/04/2026',cat:'Vendas'},
+    {nome:'Prestação de Contas Executiva',status:'concluido',data:'15/04/2026',cat:'Gestão'},
+    {nome:'Diagnóstico de Clientes CHS',status:'concluido',data:'22/04/2026',cat:'CHS'},
+    {nome:'Planos de Ação e Resgate',status:'concluido',data:'28/04/2026',cat:'CHS'},
+    {nome:'Mobato — Módulo Avançado',status:'andamento',data:'Em progresso',cat:'Digital'},
+    {nome:'Liderança e Influência',status:'andamento',data:'Em progresso',cat:'Soft Skills'},
+    {nome:'Análise de Dados Comerciais',status:'nao_iniciado',data:'—',cat:'Gestão'},
+    {nome:'CHS — Formação Completa',status:'nao_iniciado',data:'—',cat:'CHS'},
+  ],
+};
+
+/* ── Fatores históricos por mês (maio/2026 = 1.0 = dados reais) ── */
+const MESES_NOME=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const HIST_FACTORS={
+  // [fatorBrazzo, fatorMobato, conformidadeRelac%, concluídosCapac]
+  '2025-10':[0.61,0.58,67,5], '2025-11':[0.66,0.62,73,6], '2025-12':[0.70,0.65,73,6],
+  '2026-1': [0.68,0.66,67,6], '2026-2': [0.72,0.68,73,7], '2026-3': [0.78,0.72,80,7],
+  '2026-4': [0.86,0.80,80,8], '2026-5': [1.00,1.00,80,8], // mês atual — dados reais
+};
+
+const ROTEIRO_INIT={
+  '2026-05-11':[{id:1,clientId:'GR-007',hora:'09:00',objetivo:'Plano de resgate crítico — alinhamento gerência'},{id:2,clientId:'GR-004',hora:'14:00',objetivo:'Negociação financeira — inadimplência em aberto'}],
+  '2026-05-12':[{id:3,clientId:'GR-015',hora:'10:00',objetivo:'Regularização financeira — follow-up'},{id:4,clientId:'GR-010',hora:'15:30',objetivo:'Retomada de relacionamento — diagnóstico completo'}],
+  '2026-05-13':[{id:5,clientId:'GR-003',hora:'09:30',objetivo:'Acompanhamento queda de faturamento'},{id:6,clientId:'GR-006',hora:'14:00',objetivo:'Retomada de visitas — 67 dias de ausência'}],
+  '2026-05-14':[{id:7,clientId:'GR-012',hora:'10:00',objetivo:'Análise sell-out e plano de reposição'},{id:8,clientId:'GR-002',hora:'15:00',objetivo:'Acompanhamento NPS e visita de rotina'}],
+  '2026-05-15':[{id:9,clientId:'GR-009',hora:'09:00',objetivo:'Onboarding Fase 2 — acompanhamento implantação'},{id:10,clientId:'GR-016',hora:'14:30',objetivo:'Expansão logins Mobato — acompanhamento'}],
+};
+
+/* ════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════ */
+const S={
+  view:'dashboard',
+  gestaoPhase:'manutencao',
+  roteiro:JSON.parse(JSON.stringify(ROTEIRO_INIT)),
+  roteiroWeekOffset:0,
+  nextVisitId:100,
+  planosFilter:{search:'',status:'',prioridade:'',consultor:''},
+  addVisitDay:null,
+  showAddForm:{},
+  bandOverride:{},
+  stageOverride:{},
+  painelTab:'brazzo',
+  painelMes:5,
+  painelAno:2026,
+  checkins:{},          // { clientId: {entrada,data,saida,motivo} }
+  modalClientId:null,
+  showCheckoutForm:false,
+  showPlanForm:false,
+  showHistForm:false,
+};
+
+/* ════════════════════════════════════════════════
+   HELPERS
+════════════════════════════════════════════════ */
+function calcCHS(c){
+  if(c.ativacao) return{total:0,band:'ativacao',raw:0,penalty:0};
+  const raw=c.brazzo*.40+c.mobato*.30+c.rel*.30;
+  const penalty=(c.pen||[]).reduce((s,p)=>s+(PEN_MAP[p]||0),0);
+  const total=Math.max(0,Math.round(raw-penalty));
+  const band=total>=70?'saudavel':total>=40?'atencao':'risco';
+  return{total,band,raw:Math.round(raw),penalty};
+}
+function chsColor(band){return{saudavel:'var(--green)',atencao:'var(--amber)',risco:'var(--red)',ativacao:'var(--blue)'}[band]||'var(--muted)';}
+function chsBg(band){return{saudavel:'var(--green-dim)',atencao:'var(--amber-dim)',risco:'var(--red-dim)',ativacao:'var(--blue-dim)'}[band]||'var(--surface2)';}
+function chsLabel(band){return{saudavel:'Saudável',atencao:'Em Atenção',risco:'Em Risco',ativacao:'Em Ativação'}[band]||'';}
+function statusBadge(s){const m={aberto:'sb-aberto',andamento:'sb-andamento',concluido:'sb-concluido',pausado:'sb-pausado'};const l={aberto:'Aberto',andamento:'Em Andamento',concluido:'Concluído',pausado:'Pausado'};return`<span class="status-badge ${m[s]||''}">${l[s]||s}</span>`;}
+function prioColor(p){return{alta:'var(--red)',media:'var(--amber)',baixa:'var(--green)'}[p]||'var(--muted)';}
+function getClient(id){return CLIENTS.find(c=>c.id===id)||PROSP.find(c=>c.id===id)||PERDAS.find(c=>c.id===id)||null;}
+function getClientName(id){const c=getClient(id);return c?c.nome:id;}
+function getWeekDates(offset){
+  const now=new Date(2026,4,15); // May 15, 2026 = Friday
+  const dow=now.getDay();
+  const mon=new Date(now);
+  mon.setDate(now.getDate()-(dow===0?6:dow-1)+offset*7);
+  return Array.from({length:5},(_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d;});
+}
+function fmtDate(d){return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});}
+function dateKey(d){return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function isToday(d){return dateKey(d)==='2026-05-15';}
+const TIPO_ICON={'Visita':'👁','Treinamento':'📚','Comercial':'💼','Alerta':'⚠','Ativação':'🚀','Digital':'💻','Gestão':'📊','Campanha':'🎯','Satisfação':'⭐','Planejamento':'📋','Financeiro':'💰','Contato':'📞','Campanha':'🎯'};
+
+/* ════════════════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════════════════ */
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sb-backdrop').classList.toggle('open');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sb-backdrop').classList.remove('open');
+}
+
+function navigate(view){
+  S.view=view;
+  closeSidebar();
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.bn-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('nav-'+view).classList.add('active');
+  document.getElementById('view-'+view).classList.add('active');
+  const bnEl=document.getElementById('bn-'+view);
+  if(bnEl) bnEl.classList.add('active');
+  const titles={dashboard:'Home',painel:'Painel de Indicadores',gestao:'Gestão de Clientes',roteiro:'Roteiro da Semana',planos:'Planos de Ação'};
+  const subs={dashboard:'Visão geral da carteira',painel:'Brazzo · Mobato · Relacionamento · Capacitação',gestao:'Acompanhamento por fase dos clientes',roteiro:'Planejamento de visitas da semana',planos:'Todos os planos de ação da carteira'};
+  document.querySelector('.page-title').textContent=titles[view]||view;
+  document.querySelector('.page-sub').textContent=subs[view]||'';
+  if(view==='dashboard') renderDashboard();
+  else if(view==='painel') renderPainel(S.painelTab);
+  else if(view==='gestao') renderGestao(S.gestaoPhase);
+  else if(view==='roteiro') renderRoteiro();
+  else if(view==='planos') renderPlanos();
+}
+
+/* ════════════════════════════════════════════════
+   DASHBOARD
+════════════════════════════════════════════════ */
+function renderDashboard(){
+  const manut=CLIENTS.filter(c=>!c.ativacao);
+  const scores=manut.map(c=>({...c,...calcCHS(c)}));
+  const saudavel=scores.filter(c=>c.band==='saudavel');
+  const atencao=scores.filter(c=>c.band==='atencao');
+  const risco=scores.filter(c=>c.band==='risco');
+  const ativacao=CLIENTS.filter(c=>c.ativacao);
+  const total=CLIENTS.length;
+  const allPlans=Object.values(PLANOS).flat();
+  const planosAbertos=allPlans.filter(p=>p.status==='aberto'||p.status==='andamento').length;
+  document.getElementById('nav-risco-count').textContent=risco.length;
+  document.getElementById('nav-planos-count').textContent=planosAbertos;
+  const bnR=document.getElementById('bn-risco-count');if(bnR)bnR.textContent=risco.length;
+  const bnP=document.getElementById('bn-planos-count');if(bnP)bnP.textContent=planosAbertos;
+
+  // ── Card 1: Prospecção
+  const prospInteracao=PROSP.filter(p=>p.stage!=='leads').length;
+  const prospPct=PROSP.length?Math.round(prospInteracao/PROSP.length*100):0;
+
+  // ── Card 2: Onboarding
+  const avgAtivacao=ativacao.length?Math.round(ativacao.reduce((s,c)=>s+(c.diasAtivacao||0),0)/ativacao.length):0;
+
+  // ── Card 3: Ativos
+  const avgCHS=manut.length?Math.round(scores.reduce((s,c)=>s+c.total,0)/scores.length):0;
+
+  // ── Donut (bigger: 200px)
+  const donutCounts=[saudavel.length,atencao.length,risco.length,ativacao.length];
+  const donutLabels=['Saudável','Em Atenção','Em Risco','Em Ativação'];
+  const donutColors=['var(--green)','var(--amber)','var(--red)','var(--blue)'];
+  const R=72,cx=96,cy=96,stroke=20,circ=2*Math.PI*R;
+  let doff=0;
+  const segs=donutCounts.map((c,i)=>{
+    const len=(c/total)*circ;
+    const seg=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${donutColors[i]}" stroke-width="${stroke}" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${-doff.toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    doff+=len;return seg;
+  }).join('');
+  const donutSVG=`<svg width="192" height="192" viewBox="0 0 192 192" style="flex-shrink:0"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--surface2)" stroke-width="${stroke}"/>${segs}<text x="${cx}" y="${cy-8}" text-anchor="middle" font-size="28" font-weight="700" font-family="var(--mono)" fill="var(--text)">${total}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="11" fill="var(--muted)">clientes ativos</text></svg>`;
+  const legendHTML=donutLabels.map((l,i)=>`<div class="legend-row"><div class="legend-dot" style="background:${donutColors[i]}"></div><span class="legend-label">${l}</span><span class="legend-val">${donutCounts[i]}</span><span class="legend-pct">${Math.round(donutCounts[i]/total*100)}%</span></div>`).join('');
+
+  // ── Clientes Em Risco
+  const riscoClients=scores.filter(c=>c.band==='risco').sort((a,b)=>a.total-b.total);
+  const riscoHTML=riscoClients.map(c=>`
+    <div class="risco-item" onclick="openClientModal('${c.id}')">
+      <div class="ri-score">${c.total}</div>
+      <div class="ri-body">
+        <div class="ri-name">${c.nome}</div>
+        <div class="ri-pens">${c.pen&&c.pen.length?c.pen.join(' · '):'Score crítico'}</div>
+      </div>
+      <div class="ri-badge"><span class="badge badge-red">Em Risco</span></div>
+    </div>`).join('');
+
+  // ── Roteiro do dia (hoje = 2026-05-15)
+  const todayKey='2026-05-15';
+  const todayVisits=(S.roteiro[todayKey]||[]).sort((a,b)=>a.hora.localeCompare(b.hora));
+  const roteiroDiaHTML=todayVisits.length
+    ? `<div style="display:flex;flex-direction:column;gap:8px">${todayVisits.map(v=>`
+        <div class="visit-item" style="cursor:pointer" onclick="openClientModal('${v.clientId}')">
+          <div class="vi-time">${v.hora}</div>
+          <div class="vi-client">${getClientName(v.clientId)}</div>
+          <div class="vi-obj">${v.objetivo}</div>
+        </div>`).join('')}</div>`
+    : `<div style="text-align:center;padding:24px 0;color:var(--muted2);font-size:12.5px">Nenhuma visita planejada para hoje.<br><span style="color:var(--blue);cursor:pointer" onclick="navigate('roteiro')">Ir para o Roteiro</span></div>`;
+
+  // ── Planos do roteiro
+  const rotClientIds=[...new Set((S.roteiro[todayKey]||[]).map(v=>v.clientId))];
+  const rotPlans=[];
+  rotClientIds.forEach(id=>{
+    const c=getClient(id);
+    (PLANOS[id]||[]).filter(p=>p.status!=='concluido').forEach(p=>rotPlans.push({...p,clienteNome:c?c.nome:id,clienteId:id}));
+  });
+  const rotPlanosHTML=rotPlans.length
+    ? rotPlans.map(p=>`
+        <div class="plano-item" style="padding:10px 12px" onclick="openClientModal('${p.clienteId}')">
+          <div class="pi-priority" style="background:${prioColor(p.prioridade)}"></div>
+          <div class="pi-body">
+            <div class="pi-titulo" style="font-size:12.5px">${p.titulo}</div>
+            <div class="pi-client" style="font-size:11.5px">👤 ${p.clienteNome}</div>
+            <div class="pi-meta" style="margin-top:6px">${statusBadge(p.status)}<span class="pi-tag">${p.tipo}</span><span class="pi-prazo">📅 ${p.prazo}</span></div>
+          </div>
+        </div>`).join('')
+    : `<div style="text-align:center;padding:24px 0;color:var(--muted2);font-size:12.5px">Nenhum plano aberto para os clientes do roteiro de hoje.</div>`;
+
+  document.getElementById('view-dashboard').innerHTML=`
+  <div class="metrics-row">
+    <div class="metric-card" style="--mc-color:var(--blue)">
+      <div class="mc-label">Prospecção</div>
+      <div class="mc-value">${PROSP.length}</div>
+      <div class="mc-sub"><strong style="color:var(--blue)">${prospPct}%</strong> com interação registrada</div>
+      <div class="mc-icon" style="background:var(--blue-dim)">🎯</div>
+    </div>
+    <div class="metric-card" style="--mc-color:var(--teal)">
+      <div class="mc-label">Onboarding</div>
+      <div class="mc-value" style="color:var(--teal)">${ativacao.length}</div>
+      <div class="mc-sub">Tempo médio <strong style="color:var(--teal)">${avgAtivacao} dias</strong> na etapa</div>
+      <div class="mc-icon" style="background:var(--teal-dim)">🚀</div>
+    </div>
+    <div class="metric-card" style="--mc-color:var(--green)">
+      <div class="mc-label">Clientes Ativos</div>
+      <div class="mc-value" style="color:var(--green)">${manut.length}</div>
+      <div class="mc-sub">Score médio <strong style="color:${avgCHS>=70?'var(--green)':avgCHS>=40?'var(--amber)':'var(--red)'}">${avgCHS} pts</strong></div>
+      <div class="mc-icon" style="background:var(--green-dim)">✅</div>
+    </div>
+    <div class="metric-card" style="--mc-color:var(--red)">
+      <div class="mc-label">Clientes Perdidos</div>
+      <div class="mc-value" style="color:var(--red)">${PERDAS.length}</div>
+      <div class="mc-sub">Nos últimos 60 dias</div>
+      <div class="mc-icon" style="background:var(--red-dim)">📉</div>
+    </div>
+  </div>
+  <div class="dash-grid" style="grid-template-columns:1fr 1fr">
+    <div class="dash-card">
+      <div class="dash-card-title">Saúde dos Clientes Ativos<small>Carteira ativa · ${total} clientes</small></div>
+      <div class="donut-wrap">${donutSVG}<div class="donut-legend">${legendHTML}</div></div>
+    </div>
+    <div class="dash-card" style="overflow-y:auto;max-height:320px">
+      <div class="dash-card-title" style="position:sticky;top:0;background:var(--surface);padding-bottom:10px">Clientes Em Risco<small>${riscoClients.length} clientes · score &lt; 40</small></div>
+      ${riscoHTML||'<div style="color:var(--muted);font-size:12px;padding:12px 0">Nenhum cliente em risco.</div>'}
+    </div>
+  </div>
+  <div class="dash-grid" style="grid-template-columns:1fr 1fr 1fr;margin-top:16px">
+    <div class="dash-card">
+      <div class="dash-card-title">Comunicados<small>3 comunicados ativos</small></div>
+      <div style="display:flex;flex-direction:column;gap:0">
+        ${[
+          {titulo:'Nova versão do Mobato disponível em 20/05/2026',data:'15/05/2026',url:'#'},
+          {titulo:'Tabela de Brindes 05/2026',data:'12/05/2026',url:'#'},
+          {titulo:'Nova regra MKP de Produtos',data:'08/05/2026',url:'#'},
+        ].map((c,i)=>`
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 0;${i<2?'border-bottom:1px solid var(--border)':''}">
+            <div style="width:34px;height:34px;border-radius:8px;background:var(--blue-dim);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px">📢</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:12.5px;font-weight:500;color:var(--text);line-height:1.4">${c.titulo}</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px">${c.data}</div>
+            </div>
+            <a href="${c.url}" target="_blank" title="Ver comunicado completo" style="width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:center;flex-shrink:0;text-decoration:none;color:var(--blue);font-size:13px;transition:all .15s" onmouseover="this.style.background='var(--blue-dim)'" onmouseout="this.style.background='var(--surface2)'">
+              <svg width="13" height="13" fill="none" viewBox="0 0 16 16"><path d="M6 3H3a1 1 0 00-1 1v9a1 1 0 001 1h9a1 1 0 001-1v-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 2h4v4M14 2l-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-title">Roteiro de Hoje<small>Sex, 15/05/2026 · ${todayVisits.length} visita${todayVisits.length!==1?'s':''}</small></div>
+      ${roteiroDiaHTML}
+    </div>
+    <div class="dash-card" style="overflow-y:auto;max-height:320px">
+      <div class="dash-card-title" style="position:sticky;top:0;background:var(--surface);padding-bottom:10px">Planos de Ação de Hoje<small>${rotPlans.length} plano${rotPlans.length!==1?'s':''} em aberto</small></div>
+      <div class="plano-list">${rotPlanosHTML}</div>
+    </div>
+  </div>`;
+}
+
+/* ════════════════════════════════════════════════
+   GESTÃO DE CLIENTES (KANBAN)
+════════════════════════════════════════════════ */
+const PHASE_COLS={
+  prospeccao:[{key:'leads',label:'Leads',color:'var(--blue)'},{key:'visitas',label:'Visitas',color:'var(--teal)'},{key:'propostas',label:'Propostas',color:'var(--purple)'},{key:'negociacao',label:'Negociação',color:'var(--coral)'}],
+  onboarding:[{key:'diagnostico',label:'Diagnóstico',color:'var(--blue)'},{key:'brazzo',label:'Produtos Brazzo',color:'var(--green)'},{key:'mobato',label:'Implantação Mobato',color:'var(--teal)'},{key:'treinamentos',label:'Treinamentos',color:'var(--purple)'},{key:'acompanhamento',label:'Acompanhamento',color:'var(--coral)'},{key:'prestacao',label:'Prestação 60 dias',color:'var(--amber)'}],
+  manutencao:[{key:'saudavel',label:'Rotina em Dia',color:'var(--green)'},{key:'atencao',label:'Em Atenção',color:'var(--amber)'},{key:'risco',label:'Em Risco',color:'var(--red)'}],
+  perdas:[{key:'cancelamento',label:'Cancelamento Recebido',color:'var(--red)'},{key:'analise',label:'Análise e Planejamento',color:'var(--amber)'},{key:'reversao',label:'Tentativa de Reversão',color:'var(--coral)'},{key:'desfecho',label:'Desfecho',color:'var(--muted)'}],
+};
+
+function getPhaseClients(phase){
+  if(phase==='onboarding') return CLIENTS.filter(c=>c.ativacao);
+  if(phase==='manutencao') return CLIENTS.filter(c=>!c.ativacao).map(c=>({...c,...calcCHS(c)}));
+  if(phase==='prospeccao') return PROSP;
+  if(phase==='perdas') return PERDAS;
+  return[];
+}
+function getClientCol(client,phase){
+  if(phase==='manutencao') return S.bandOverride[client.id]||client.band;
+  if(phase==='onboarding'||phase==='prospeccao'||phase==='perdas') return S.stageOverride[client.id]||client.stage;
+  return'';
+}
+
+function renderClientCard(c,phase){
+  if(phase==='manutencao'){
+    const pillH=`<div class="cc-pillars">
+      <div style="flex:1"><div class="cp-bar"><div class="cp-fill" style="width:${c.brazzo}%;background:var(--green)"></div></div><div class="cp-label">B</div></div>
+      <div style="flex:1"><div class="cp-bar"><div class="cp-fill" style="width:${c.mobato}%;background:var(--blue)"></div></div><div class="cp-label">M</div></div>
+      <div style="flex:1"><div class="cp-bar"><div class="cp-fill" style="width:${c.rel}%;background:var(--coral)"></div></div><div class="cp-label">R</div></div>
+    </div>`;
+    const pensH=c.pen&&c.pen.length?`<div class="cc-pens">${c.pen.map(()=>`<span class="pen-dot" title="Penalizador"></span>`).join('')}</div>`:'';
+    return`<div class="client-card" draggable="true" ondragstart="cardDragStart(event,'${c.id}','manutencao')" ondragend="cardDragEnd(event)" onclick="openClientModal('${c.id}')">
+      <div class="drag-handle"><div class="drag-dots">${Array(6).fill('<span></span>').join('')}</div></div>
+      <div class="cc-top"><div><div class="cc-name">${c.nome}</div><div class="cc-id">${c.id}</div></div><div class="cc-score" style="background:${chsBg(c.band)};color:${chsColor(c.band)}">${c.total}</div></div>
+      <div class="cc-meta"><span>${c.consultor}</span><span class="dot"></span><span>${c.cidade}</span></div>
+      ${pensH}${pillH}
+    </div>`;
+  }
+  if(phase==='onboarding'){
+    const stageLabel={diagnostico:'Diagnóstico',brazzo:'Produtos Brazzo',mobato:'Implantação Mobato',treinamentos:'Treinamentos',acompanhamento:'Acompanhamento',prestacao:'Prestação 60 dias'}[c.stage]||c.stage;
+    const plans=(PLANOS[c.id]||[]);const done=plans.filter(p=>p.status==='concluido').length;
+    return`<div class="client-card" draggable="true" ondragstart="cardDragStart(event,'${c.id}','onboarding')" ondragend="cardDragEnd(event)" onclick="openClientModal('${c.id}')">
+      <div class="drag-handle"><div class="drag-dots">${Array(6).fill('<span></span>').join('')}</div></div>
+      <div class="cc-top"><div><div class="cc-name">${c.nome}</div><div class="cc-id">${c.id}</div></div><span class="badge badge-blue" style="font-size:9.5px">${c.diasAtivacao}d</span></div>
+      <div class="cc-meta"><span>${c.consultor}</span><span class="dot"></span><span>${c.cidade}</span></div>
+      <div class="cc-tag" style="background:var(--blue-dim);color:var(--blue)">${stageLabel}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px">Planos: ${done}/${plans.length} concluídos</div>
+    </div>`;
+  }
+  if(phase==='prospeccao'){
+    return`<div class="client-card" draggable="true" ondragstart="cardDragStart(event,'${c.id}','prospeccao')" ondragend="cardDragEnd(event)" onclick="openProspModal('${c.id}')">
+      <div class="drag-handle"><div class="drag-dots">${Array(6).fill('<span></span>').join('')}</div></div>
+      <div class="cc-top"><div><div class="cc-name">${c.nome}</div><div class="cc-id">${c.id}</div></div></div>
+      <div class="cc-meta"><span>${c.consultor}</span><span class="dot"></span><span>${c.cidade}</span></div>
+      <div class="cc-tag" style="background:var(--teal-dim);color:var(--teal);margin-top:6px">${c.interesse}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:5px">Potencial: <strong style="color:var(--text)">${c.valorPot}</strong></div>
+    </div>`;
+  }
+  if(phase==='perdas'){
+    return`<div class="client-card" draggable="true" ondragstart="cardDragStart(event,'${c.id}','perdas')" ondragend="cardDragEnd(event)" onclick="openPerdaModal('${c.id}')">
+      <div class="drag-handle"><div class="drag-dots">${Array(6).fill('<span></span>').join('')}</div></div>
+      <div class="cc-top"><div><div class="cc-name">${c.nome}</div><div class="cc-id">${c.id}</div></div><span class="badge badge-red">${c.diasCancelado}d</span></div>
+      <div class="cc-meta"><span>${c.consultor}</span><span class="dot"></span><span>${c.cidade}</span></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:7px"><strong>Motivo:</strong> ${c.motivo}</div>
+      <div class="cc-tag" style="background:var(--red-dim);color:var(--red);margin-top:5px">${c.motivoCat}</div>
+    </div>`;
+  }
+  return'';
+}
+
+function renderGestao(phase){
+  S.gestaoPhase=phase;
+  const manutCount=CLIENTS.filter(c=>!c.ativacao).length;
+  const onbCount=CLIENTS.filter(c=>c.ativacao).length;
+  const tabs=['prospeccao','onboarding','manutencao','perdas'];
+  const tabLabels=['Prospecção','Onboarding','Manutenção','Perdas'];
+  const tabCounts=[PROSP.length,onbCount,manutCount,PERDAS.length];
+  const tabsHTML=tabs.map((t,i)=>`<div class="phase-tab ${phase===t?'active':''}" onclick="renderGestao('${t}')">${tabLabels[i]}<span class="tab-count">${tabCounts[i]}</span></div>`).join('');
+
+  const cols=PHASE_COLS[phase];
+  const clients=getPhaseClients(phase);
+  const kanbanHTML=cols.map(col=>{
+    const colClients=clients.filter(c=>getClientCol(c,phase)===col.key);
+    const cardsHTML=colClients.length?colClients.map(c=>renderClientCard(c,phase)).join(''):`<div class="empty-col">Arraste um cliente aqui</div>`;
+    return`<div class="kanban-col">
+      <div class="kanban-col-accent" style="background:${col.color}"></div>
+      <div class="kanban-col-hdr"><span class="kch-title">${col.label}</span><span class="kch-count">${colClients.length}</span></div>
+      <div class="kanban-col-body" ondragover="colDragOver(event)" ondragleave="colDragLeave(event)" ondrop="colDrop(event,'${col.key}','${phase}')">${cardsHTML}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('view-gestao').innerHTML=`
+    <div class="phase-tabs">${tabsHTML}</div>
+    <div class="kanban-board">${kanbanHTML}</div>`;
+}
+
+/* ════════════════════════════════════════════════
+   ROTEIRO DA SEMANA
+════════════════════════════════════════════════ */
+function renderRoteiro(){
+  const dates=getWeekDates(S.roteiroWeekOffset);
+  const weekLabel=`${fmtDate(dates[0])} – ${fmtDate(dates[4])}/2026`;
+  const dias=['Seg','Ter','Qua','Qui','Sex'];
+  const allClients=[...CLIENTS,...PROSP].sort((a,b)=>a.nome.localeCompare(b.nome));
+  const clientOptions=allClients.map(c=>`<option value="${c.id}">${c.nome} (${c.id})</option>`).join('');
+
+  const daysHTML=dates.map((d,i)=>{
+    const key=dateKey(d);
+    const today=isToday(d);
+    const visits=(S.roteiro[key]||[]).sort((a,b)=>a.hora.localeCompare(b.hora));
+    const visitsHTML=visits.map(v=>`
+      <div class="visit-item" draggable="true" ondragstart="visitDragStart(event,'${key}',${v.id})" ondragend="cardDragEnd(event)">
+        <div class="vi-time">${v.hora}</div>
+        <div class="vi-client">${getClientName(v.clientId)}</div>
+        <div class="vi-obj">${v.objetivo}</div>
+        <button class="vi-del" onclick="removeVisit('${key}',${v.id})" title="Remover">×</button>
+      </div>`).join('');
+    const showForm=S.showAddForm[key];
+    const formHTML=showForm?`
+      <div class="add-visit-form">
+        <div class="avf-row"><div class="avf-label">Cliente</div><select class="avf-input" id="avf-client-${key}">${clientOptions}</select></div>
+        <div class="avf-row"><div class="avf-label">Horário</div><input class="avf-input" type="time" id="avf-hora-${key}" value="09:00"></div>
+        <div class="avf-row"><div class="avf-label">Objetivo</div><input class="avf-input" type="text" id="avf-obj-${key}" placeholder="Ex: Visita de rotina"></div>
+        <div class="avf-actions">
+          <button class="avf-save" onclick="saveVisit('${key}')">Salvar</button>
+          <button class="avf-cancel" onclick="cancelAddVisit('${key}')">Cancelar</button>
+        </div>
+      </div>`:'';
+    return`<div class="day-col${today?' today':''}">
+      <div class="day-hdr${today?' today-hdr':''}">
+        <div><div class="day-name">${dias[i]}</div><div class="day-num">${d.getDate()}</div></div>
+        ${today?'<span class="badge badge-blue" style="font-size:9px">Hoje</span>':''}
+      </div>
+      <div class="day-body" ondragover="colDragOver(event)" ondragleave="colDragLeave(event)" ondrop="visitDrop(event,'${key}')">${visitsHTML||'<div style="color:var(--muted2);font-size:11.5px;text-align:center;padding:16px 0">Sem visitas</div>'}</div>
+      ${formHTML}
+      <div class="add-visit-row"><button class="add-visit-btn" onclick="showAddVisit('${key}')">+ Adicionar visita</button></div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('view-roteiro').innerHTML=`
+    <div class="week-nav">
+      <button class="wn-btn" onclick="changeWeek(-1)">‹ Semana anterior</button>
+      <span class="wn-range">Semana de ${weekLabel}</span>
+      <button class="wn-btn" onclick="changeWeek(1)">Próxima semana ›</button>
+    </div>
+    <div class="week-grid">${daysHTML}</div>`;
+}
+
+function changeWeek(dir){S.roteiroWeekOffset+=dir;S.showAddForm={};renderRoteiro();}
+function showAddVisit(key){S.showAddForm={[key]:true};renderRoteiro();setTimeout(()=>{const el=document.getElementById('avf-client-'+key);if(el)el.focus();},50);}
+function cancelAddVisit(key){delete S.showAddForm[key];renderRoteiro();}
+function saveVisit(key){
+  const clientId=document.getElementById('avf-client-'+key).value;
+  const hora=document.getElementById('avf-hora-'+key).value;
+  const objetivo=document.getElementById('avf-obj-'+key).value||'Visita planejada';
+  if(!S.roteiro[key]) S.roteiro[key]=[];
+  S.roteiro[key].push({id:S.nextVisitId++,clientId,hora,objetivo});
+  delete S.showAddForm[key];
+  renderRoteiro();
+}
+function removeVisit(key,id){
+  if(S.roteiro[key]) S.roteiro[key]=S.roteiro[key].filter(v=>v.id!==id);
+  renderRoteiro();
+}
+
+/* ════════════════════════════════════════════════
+   PLANOS DE AÇÃO
+════════════════════════════════════════════════ */
+function renderPlanos(){
+  const allPlans=[];
+  CLIENTS.forEach(c=>(PLANOS[c.id]||[]).forEach(p=>allPlans.push({...p,clienteId:c.id,clienteNome:c.nome})));
+  const consultores=[...new Set(allPlans.map(p=>p.consultor))].sort();
+  const{search,status,prioridade,consultor}=S.planosFilter;
+  let filtered=allPlans.filter(p=>{
+    if(search&&!p.titulo.toLowerCase().includes(search.toLowerCase())&&!p.clienteNome.toLowerCase().includes(search.toLowerCase())) return false;
+    if(status&&p.status!==status) return false;
+    if(prioridade&&p.prioridade!==prioridade) return false;
+    if(consultor&&p.consultor!==consultor) return false;
+    return true;
+  });
+  const counts={aberto:allPlans.filter(p=>p.status==='aberto').length,andamento:allPlans.filter(p=>p.status==='andamento').length,concluido:allPlans.filter(p=>p.status==='concluido').length,pausado:allPlans.filter(p=>p.status==='pausado').length};
+  const summaryHTML=`
+    <span class="ps-badge" style="background:var(--surface2);color:var(--muted)" onclick="setPlanosFilter('status','')">Todos (${allPlans.length})</span>
+    <span class="ps-badge" style="background:var(--blue-dim);color:var(--blue)" onclick="setPlanosFilter('status','aberto')">Abertos (${counts.aberto})</span>
+    <span class="ps-badge" style="background:var(--amber-dim);color:var(--amber)" onclick="setPlanosFilter('status','andamento')">Em Andamento (${counts.andamento})</span>
+    <span class="ps-badge" style="background:var(--green-dim);color:var(--green)" onclick="setPlanosFilter('status','concluido')">Concluídos (${counts.concluido})</span>
+    <span class="ps-badge" style="background:var(--surface2);color:var(--muted2)" onclick="setPlanosFilter('status','pausado')">Pausados (${counts.pausado})</span>`;
+  const consultorOptions=consultores.map(c=>`<option value="${c}" ${consultor===c?'selected':''}>${c}</option>`).join('');
+  const listHTML=filtered.length?filtered.map(p=>`
+    <div class="plano-item" onclick="openClientModal('${p.clienteId}')">
+      <div class="pi-priority" style="background:${prioColor(p.prioridade)}"></div>
+      <div class="pi-body">
+        <div class="pi-titulo">${p.titulo}</div>
+        <div class="pi-client">👤 ${p.clienteNome} <span style="color:var(--muted2)">· ${p.clienteId}</span></div>
+        <div class="pi-desc">${p.desc}</div>
+        <div class="pi-meta">
+          <span class="pi-tag">${p.tipo}</span>
+          <span class="pi-prazo">📅 ${p.prazo}</span>
+          <span class="pi-consultor">${p.consultor}</span>
+        </div>
+      </div>
+      ${statusBadge(p.status)}
+    </div>`).join(''):`<div style="text-align:center;padding:40px;color:var(--muted)">Nenhum plano encontrado com os filtros aplicados.</div>`;
+
+  document.getElementById('view-planos').innerHTML=`
+    <div class="planos-filters">
+      <input class="pf-search" type="text" placeholder="Buscar por plano ou cliente…" value="${search}" oninput="S.planosFilter.search=this.value;renderPlanos()">
+      <select class="pf-select" onchange="S.planosFilter.status=this.value;renderPlanos()">
+        <option value="" ${!status?'selected':''}>Todos os status</option>
+        <option value="aberto" ${status==='aberto'?'selected':''}>Aberto</option>
+        <option value="andamento" ${status==='andamento'?'selected':''}>Em Andamento</option>
+        <option value="concluido" ${status==='concluido'?'selected':''}>Concluído</option>
+        <option value="pausado" ${status==='pausado'?'selected':''}>Pausado</option>
+      </select>
+      <select class="pf-select" onchange="S.planosFilter.prioridade=this.value;renderPlanos()">
+        <option value="" ${!prioridade?'selected':''}>Todas as prioridades</option>
+        <option value="alta" ${prioridade==='alta'?'selected':''}>Alta</option>
+        <option value="media" ${prioridade==='media'?'selected':''}>Média</option>
+        <option value="baixa" ${prioridade==='baixa'?'selected':''}>Baixa</option>
+      </select>
+      <select class="pf-select" onchange="S.planosFilter.consultor=this.value;renderPlanos()">
+        <option value="">Todos os consultores</option>
+        ${consultorOptions}
+      </select>
+    </div>
+    <div class="planos-summary">${summaryHTML}</div>
+    <div class="plano-list">${listHTML}</div>`;
+}
+function setPlanosFilter(key,val){S.planosFilter[key]=val;renderPlanos();}
+
+/* ════════════════════════════════════════════════
+   MODAIS
+════════════════════════════════════════════════ */
+/* ── Visita motivos ── */
+const VISIT_MOTIVOS=['Visita rotina','Suporte ao cliente','Treinamento Produtos','Treinamento Mobato','Prestação de contas','Apresentação de Novidades','Reajuste de preços','Negociação parceria'];
+const PLAN_TIPOS=['Comercial','Digital','Relacionamento','Financeiro','Treinamento','Gestão','Ativação','Satisfação'];
+const HIST_TIPOS=['Visita','Treinamento','Comercial','Alerta','Digital','Gestão','Campanha','Financeiro','Contato','Planejamento','Ativação'];
+
+function nowHHMM(){const n=new Date();return`${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;}
+function todayStr(){const n=new Date();return`${String(n.getDate()).padStart(2,'0')}/${String(n.getMonth()+1).padStart(2,'0')}/${n.getFullYear()}`;}
+
+/* ── Check-in / Check-out ── */
+function doCheckin(id){S.checkins[id]={entrada:nowHHMM(),data:todayStr(),saida:null,motivo:null};S.showCheckoutForm=false;openClientModal(id);}
+function showCheckout(){S.showCheckoutForm=true;openClientModal(S.modalClientId);}
+function cancelCheckout(){S.showCheckoutForm=false;openClientModal(S.modalClientId);}
+function confirmCheckout(id){
+  const sel=document.getElementById('co-motivo');
+  if(!sel||!sel.value){sel&&(sel.style.borderColor='var(--red)');return;}
+  const saida=nowHHMM();
+  S.checkins[id].saida=saida;S.checkins[id].motivo=sel.value;
+  if(!HISTORICO[id]) HISTORICO[id]=[];
+  HISTORICO[id].unshift({acao:sel.value,notas:`Check-in: ${S.checkins[id].entrada} · Check-out: ${saida}`,consultor:'Rafael Lima',quando:todayStr(),tipo:'Visita'});
+  S.showCheckoutForm=false;
+  openClientModal(id);
+}
+
+/* ── New Plan / New History ── */
+function togglePlanForm(){S.showPlanForm=!S.showPlanForm;S.showHistForm=false;openClientModal(S.modalClientId);}
+function toggleHistForm(){S.showHistForm=!S.showHistForm;S.showPlanForm=false;openClientModal(S.modalClientId);}
+
+function savePlan(id){
+  const get=sel=>document.getElementById(sel)?.value||'';
+  const titulo=get('np-titulo'),desc=get('np-desc'),tipo=get('np-tipo'),prio=get('np-prio'),prazo=get('np-prazo');
+  if(!titulo){document.getElementById('np-titulo').style.borderColor='var(--red)';return;}
+  if(!PLANOS[id]) PLANOS[id]=[];
+  PLANOS[id].unshift({titulo,desc,status:'aberto',prioridade:prio||'media',consultor:'Rafael Lima',prazo:prazo||todayStr(),tipo:tipo||'Relacionamento'});
+  S.showPlanForm=false;
+  openClientModal(id);
+}
+
+function saveHist(id){
+  const get=sel=>document.getElementById(sel)?.value||'';
+  const acao=get('nh-acao'),notas=get('nh-notas'),tipo=get('nh-tipo');
+  if(!acao){document.getElementById('nh-acao').style.borderColor='var(--red)';return;}
+  if(!HISTORICO[id]) HISTORICO[id]=[];
+  HISTORICO[id].unshift({acao,notas,consultor:'Rafael Lima',quando:todayStr(),tipo:tipo||'Visita'});
+  S.showHistForm=false;
+  openClientModal(id);
+}
+
+function openClientModal(id){
+  const c=CLIENTS.find(x=>x.id===id);
+  if(!c){return;}
+  S.modalClientId=id;
+  const chs=calcCHS(c);
+  const plans=PLANOS[id]||[];
+  const hist=HISTORICO[id]||[];
+
+  /* ── Check-in bar ── */
+  const ck=S.checkins[id];
+  let checkinHTML='';
+  if(!ck){
+    checkinHTML=`<div class="checkin-bar state-idle"><button class="ci-btn btn-in" onclick="doCheckin('${id}')">📍 Check-in</button><span style="font-size:11.5px;color:var(--muted)">Registrar chegada ao cliente</span></div>`;
+  } else if(ck.saida){
+    checkinHTML=`<div class="checkin-bar state-done"><span class="ci-done-chip">✅ Visita registrada</span><span class="ci-time">${ck.entrada}</span><span class="ci-arrow">→</span><span class="ci-time">${ck.saida}</span><span style="font-size:11.5px;color:var(--muted);margin-left:4px">· ${ck.motivo}</span></div>`;
+  } else if(S.showCheckoutForm){
+    checkinHTML=`<div class="checkin-bar state-active">
+      <span class="ci-time">📍 ${ck.entrada}</span>
+      <select class="ci-motivo-sel" id="co-motivo"><option value="">Selecione o motivo da visita…</option>${VISIT_MOTIVOS.map(m=>`<option value="${m}">${m}</option>`).join('')}</select>
+      <button class="ci-btn btn-confirm" onclick="confirmCheckout('${id}')">Confirmar Check-out</button>
+      <button class="ci-btn btn-cancel-sm" onclick="cancelCheckout()">Cancelar</button>
+    </div>`;
+  } else {
+    checkinHTML=`<div class="checkin-bar state-active"><span class="ci-time">📍 Entrada: ${ck.entrada}</span><span style="flex:1"></span><button class="ci-btn btn-out" onclick="showCheckout()">🚪 Check-out</button></div>`;
+  }
+
+  /* ── Penalizadores ── */
+  const pensH=c.pen&&c.pen.length?c.pen.map(p=>`<span class="pen-chip">${p}<span class="pen-chip-pts">−${PEN_MAP[p]}</span></span>`).join(''):`<span style="color:var(--muted);font-size:12px">Nenhum penalizador ativo</span>`;
+
+  /* ── Planos ── */
+  const plansListH=plans.length?plans.map(p=>`
+    <div class="plan-row">
+      <div class="pr-dot" style="background:${prioColor(p.prioridade)}"></div>
+      <div style="flex:1"><div class="pr-title">${p.titulo}</div><div class="pr-desc">${p.desc}</div>
+      <div class="pr-meta">${statusBadge(p.status)}<span class="badge badge-gray">${p.tipo}</span><span style="font-size:11px;color:var(--muted)">📅 ${p.prazo}</span></div></div>
+    </div>`).join(''):`<span style="color:var(--muted);font-size:12px">Nenhum plano de ação</span>`;
+  const newPlanFormH=S.showPlanForm?`
+    <div class="inline-form">
+      <div class="if-field"><div class="if-label">Título *</div><input class="if-input" id="np-titulo" placeholder="Ex: Reverter queda de faturamento"></div>
+      <div class="if-field"><div class="if-label">Descrição</div><textarea class="if-input" id="np-desc" placeholder="Descreva o plano de ação…"></textarea></div>
+      <div class="if-row">
+        <div class="if-field"><div class="if-label">Tipo</div><select class="if-input" id="np-tipo">${PLAN_TIPOS.map(t=>`<option>${t}</option>`).join('')}</select></div>
+        <div class="if-field"><div class="if-label">Prioridade</div><select class="if-input" id="np-prio"><option value="alta">Alta</option><option value="media" selected>Média</option><option value="baixa">Baixa</option></select></div>
+        <div class="if-field"><div class="if-label">Prazo</div><input class="if-input" id="np-prazo" type="text" placeholder="DD/MM/AAAA"></div>
+      </div>
+      <div class="if-actions"><button class="if-save" onclick="savePlan('${id}')">Salvar Plano</button><button class="if-cancel" onclick="togglePlanForm()">Cancelar</button></div>
+    </div>`:'';
+
+  /* ── Histórico ── */
+  const histListH=hist.length?hist.map(h=>`
+    <div class="hist-row">
+      <div class="hist-icon" style="background:var(--surface2)">${TIPO_ICON[h.tipo]||'📌'}</div>
+      <div class="hist-content"><div class="hc-acao">${h.acao}</div><div class="hc-notas">${h.notas}</div><div class="hc-meta">${h.consultor} · ${h.quando}</div></div>
+    </div>`).join(''):`<span style="color:var(--muted);font-size:12px">Sem registros</span>`;
+  const newHistFormH=S.showHistForm?`
+    <div class="inline-form">
+      <div class="if-field"><div class="if-label">Ação / Título *</div><input class="if-input" id="nh-acao" placeholder="Ex: Visita presencial realizada"></div>
+      <div class="if-field"><div class="if-label">Notas</div><textarea class="if-input" id="nh-notas" placeholder="Descreva o que foi realizado…"></textarea></div>
+      <div class="if-row">
+        <div class="if-field"><div class="if-label">Tipo</div><select class="if-input" id="nh-tipo">${HIST_TIPOS.map(t=>`<option>${t}</option>`).join('')}</select></div>
+      </div>
+      <div class="if-actions"><button class="if-save" onclick="saveHist('${id}')">Salvar Registro</button><button class="if-cancel" onclick="toggleHistForm()">Cancelar</button></div>
+    </div>`:'';
+
+  /* ── Pilares ── */
+  const pillarsH=`<div class="m-pillars">
+    ${[['Brazzo','var(--green)',c.brazzo],['Mobato','var(--blue)',c.mobato],['Relac.','var(--coral)',c.rel]].map(([l,col,v])=>`
+    <div class="mp-item"><div class="mp-label">${l}</div><div class="mp-score" style="color:${col}">${c.ativacao?'—':v}</div><div class="mp-bar"><div class="mp-fill" style="width:${v}%;background:${col}"></div></div></div>`).join('')}
+  </div>`;
+
+  document.getElementById('modal-hdr').innerHTML=`
+    <div><div style="font-size:16px;font-weight:700;color:var(--text)">${c.nome}</div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:5px"><span style="font-size:12px;font-family:var(--mono);color:var(--muted)">${c.id}</span><span class="badge ${c.ativacao?'badge-blue':chs.band==='saudavel'?'badge-green':chs.band==='atencao'?'badge-amber':'badge-red'}">${chsLabel(chs.band)}</span><span style="font-size:12px;color:var(--muted)">${c.consultor}</span></div></div>
+    <button class="modal-close" onclick="closeModal()">×</button>`;
+  document.getElementById('modal-body').innerHTML=`
+    ${checkinHTML}
+    <div class="m-chs-row">
+      <div><div class="m-chs-score" style="color:${chsColor(chs.band)}">${c.ativacao?'—':chs.total}</div><div class="m-chs-band" style="background:${chsBg(chs.band)};color:${chsColor(chs.band)}">${chsLabel(chs.band)}</div></div>
+      ${pillarsH}
+    </div>
+    <div class="modal-section"><div class="modal-section-hdr"><span class="ms-title">Penalizadores</span></div><div style="display:flex;flex-wrap:wrap">${pensH}</div></div>
+    <div class="modal-section">
+      <div class="modal-section-hdr"><span class="ms-title">Planos de Ação</span><span class="ms-count">${plans.length}</span><button class="ms-plus" onclick="togglePlanForm()" title="Novo plano">+</button></div>
+      <div style="display:flex;flex-direction:column;gap:8px">${plansListH}</div>${newPlanFormH}
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-hdr"><span class="ms-title">Histórico de Registros</span><span class="ms-count">${hist.length}</span><button class="ms-plus" onclick="toggleHistForm()" title="Novo registro">+</button></div>
+      ${histListH}${newHistFormH}
+    </div>`;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function openProspModal(id){
+  const c=PROSP.find(x=>x.id===id);if(!c)return;
+  const stageLabel={leads:'Leads Identificados',contato:'1º Contato',proposta:'Proposta Enviada',negociacao:'Negociação',fechamento:'Fechamento'}[c.stage]||c.stage;
+  document.getElementById('modal-hdr').innerHTML=`<div><div style="font-size:16px;font-weight:700">${c.nome}</div><div style="display:flex;gap:8px;margin-top:5px"><span style="font-size:12px;font-family:var(--mono);color:var(--muted)">${c.id}</span><span class="badge badge-blue">Prospecção</span><span style="font-size:12px;color:var(--muted)">${c.consultor}</span></div></div><button class="modal-close" onclick="closeModal()">×</button>`;
+  document.getElementById('modal-body').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="full-card"><div style="font-size:11px;color:var(--muted);margin-bottom:4px">Cidade</div><div style="font-weight:600">${c.cidade}</div></div>
+      <div class="full-card"><div style="font-size:11px;color:var(--muted);margin-bottom:4px">Segmento</div><div style="font-weight:600">${c.segmento}</div></div>
+      <div class="full-card"><div style="font-size:11px;color:var(--muted);margin-bottom:4px">Interesse</div><div style="font-weight:600">${c.interesse}</div></div>
+      <div class="full-card"><div style="font-size:11px;color:var(--muted);margin-bottom:4px">Valor Potencial</div><div style="font-weight:600;color:var(--green)">${c.valorPot}</div></div>
+    </div>
+    <div class="full-card"><div style="font-size:11px;color:var(--muted);margin-bottom:8px;font-weight:600">ESTÁGIO ATUAL</div>
+      <div style="display:flex;gap:0">${['leads','visitas','propostas','negociacao'].map((s,i,arr)=>`<div style="flex:1;text-align:center;padding:8px 4px;font-size:10.5px;font-weight:600;background:${c.stage===s?'var(--blue)':'var(--surface2)'};color:${c.stage===s?'#fff':'var(--muted)'};border-radius:${i===0?'6px 0 0 6px':i===arr.length-1?'0 6px 6px 0':'0'}">${{leads:'Leads',visitas:'Visitas',propostas:'Propostas',negociacao:'Negociação'}[s]}</div>`).join('')}
+      </div>
+    </div>`;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function openPerdaModal(id){
+  const c=PERDAS.find(x=>x.id===id);if(!c)return;
+  document.getElementById('modal-hdr').innerHTML=`<div><div style="font-size:16px;font-weight:700">${c.nome}</div><div style="display:flex;gap:8px;margin-top:5px"><span style="font-size:12px;font-family:var(--mono);color:var(--muted)">${c.id}</span><span class="badge badge-red">Perda</span><span style="font-size:12px;color:var(--muted)">${c.consultor}</span></div></div><button class="modal-close" onclick="closeModal()">×</button>`;
+  document.getElementById('modal-body').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="full-card"><div style="font-size:11px;color:var(--muted);margin-bottom:4px">Data do Cancelamento</div><div style="font-weight:600;color:var(--red)">${c.cancelado}</div></div>
+      <div class="full-card"><div style="font-size:11px;color:var(--muted);margin-bottom:4px">Dias Cancelado</div><div style="font-weight:600">${c.diasCancelado} dias <span style="font-size:11px;color:var(--muted)">(${60-c.diasCancelado} dias restantes)</span></div></div>
+      <div class="full-card" style="grid-column:span 2"><div style="font-size:11px;color:var(--muted);margin-bottom:4px">Motivo do Cancelamento</div><div style="font-weight:600">${c.motivo}</div><div class="cc-tag" style="background:var(--red-dim);color:var(--red);margin-top:6px">${c.motivoCat}</div></div>
+    </div>
+    <div class="full-card"><div style="font-size:11px;color:var(--muted);margin-bottom:8px;font-weight:600">ESTÁGIO DE REVERSÃO</div>
+      <div style="display:flex;gap:0">${['cancelamento','analise','reversao','desfecho'].map(s=>`<div style="flex:1;text-align:center;padding:8px 4px;font-size:10.5px;font-weight:600;background:${c.stage===s?'var(--red)':'var(--surface2)'};color:${c.stage===s?'#fff':'var(--muted)'};border-radius:${s==='cancelamento'?'6px 0 0 6px':s==='desfecho'?'0 6px 6px 0':'0'}">${{cancelamento:'Cancelamento',analise:'Análise',reversao:'Reversão',desfecho:'Desfecho'}[s]}</div>`).join('')}
+      </div>
+    </div>`;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e){
+  if(!e||e.target===document.getElementById('modal-overlay')){
+    document.getElementById('modal-overlay').classList.remove('open');
+    S.showPlanForm=false;S.showHistForm=false;S.showCheckoutForm=false;
+  }
+}
+
+/* ════════════════════════════════════════════════
+   PAINEL DE INDICADORES
+════════════════════════════════════════════════ */
+function pctColor(p){return p>=80?'var(--green)':p>=50?'var(--amber)':'var(--red)';}
+function pctBg(p){return p>=80?'var(--green-dim)':p>=50?'var(--amber-dim)':'var(--red-dim)';}
+function pctLabel(p){return p>=80?'No objetivo':p>=50?'Em atenção':'Abaixo';}
+
+function svgGauge(pct,color,size=124){
+  const R=42,cx=size/2,cy=size/2+8,circ=2*Math.PI*R,arc=circ*.75,fill=arc*Math.min(pct/100,1);
+  const c=color||pctColor(pct);
+  return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--surface2)" stroke-width="11" stroke-dasharray="${arc.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="0" transform="rotate(135 ${cx} ${cy})"/>
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${fill.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="0" transform="rotate(135 ${cx} ${cy})"/>
+    <text x="${cx}" y="${cy+7}" text-anchor="middle" font-size="22" font-weight="700" font-family="var(--mono)" fill="var(--text)">${Math.round(pct)}%</text>
+  </svg>`;
+}
+
+function setPainelPeriodo(mes,ano){S.painelMes=+mes;S.painelAno=+ano;renderPainel(S.painelTab);}
+
+function renderPainel(tab){
+  S.painelTab=tab||'brazzo';
+
+  const isCurrent=(S.painelMes===5&&S.painelAno===2026);
+  const fKey=`${S.painelAno}-${S.painelMes}`;
+  const f=HIST_FACTORS[fKey]||[0.75,0.70,73,7];
+  const [fB,fM,fR,fC]=f;
+
+  /* ── Brazzo (ajustado pelo período) ── */
+  const brData=BRAZZO_DATA.map(d=>({...d,real:isCurrent?d.real:Math.round(d.obj*fB*(0.8+Math.random()*.4))}));
+  const bTotal=brData.reduce((s,d)=>s+d.obj,0);
+  const bReal=brData.reduce((s,d)=>s+d.real,0);
+  const bPct=Math.round(bReal/bTotal*100);
+  const bAcima=brData.filter(d=>d.real>=d.obj).length;
+
+  /* ── Mobato (ajustado pelo período) ── */
+  const moData=MOBATO_DATA.map(d=>({...d,real:isCurrent?d.real:Math.max(0,Math.round(d.real*fM*(0.85+Math.random()*.3)))}));
+  const mAvgReal=Math.round(moData.reduce((s,d)=>s+d.real,0)/moData.length);
+  const mAvgObj=80;
+  const mPct=Math.round(mAvgReal/mAvgObj*100);
+  const mOk=moData.filter(d=>d.real>=d.obj).length;
+
+  /* ── Relacionamento ── */
+  const rOk=isCurrent?RELAC_DATA.filter(d=>d.ok).length:Math.round(RELAC_DATA.length*fR/100);
+  const rPct=Math.round(rOk/RELAC_DATA.length*100);
+
+  /* ── Capacitação ── */
+  const cConc=isCurrent?CAPAC_DATA.modulos.filter(m=>m.status==='concluido').length:fC;
+  const cAnda=isCurrent?CAPAC_DATA.modulos.filter(m=>m.status==='andamento').length:Math.max(0,2-(fC-8));
+  const cPct=Math.round(cConc/CAPAC_DATA.total*100);
+
+  /* ── Gauge cards ── */
+  const gauges=[
+    {key:'brazzo', label:'Brazzo', gauge:svgGauge(bPct), sub:`R$ ${(bReal/1000).toFixed(0)}k de R$ ${(bTotal/1000).toFixed(0)}k`, meta:`${bAcima} clientes no obj.`},
+    {key:'mobato', label:'Mobato', gauge:svgGauge(mPct), sub:`Média ${mAvgReal}% de utilização`, meta:`Obj. ${mAvgObj}% · ${mOk} clientes ok`},
+    {key:'relac',  label:'Relacionamento', gauge:svgGauge(rPct), sub:`${rOk} de ${RELAC_DATA.length} clientes`, meta:'Interações no prazo'},
+    {key:'capac',  label:'Capacitação', gauge:svgGauge(cPct), sub:`${cConc} de ${CAPAC_DATA.total} módulos`, meta:`${cAnda} em progresso`},
+  ];
+  const gaugesHTML=gauges.map(g=>`
+    <div class="gauge-card ${S.painelTab===g.key?'gc-active':''}" onclick="renderPainel('${g.key}')" style="cursor:pointer">
+      ${g.gauge}
+      <div class="gc-title">${g.label}</div>
+      <div class="gc-sub">${g.sub}</div>
+      <div class="gc-meta">${g.meta}</div>
+    </div>`).join('');
+
+  /* ── Tabs ── */
+  const tabDefs=[{k:'brazzo',l:'Brazzo'},{k:'mobato',l:'Mobato'},{k:'relac',l:'Relacionamento'},{k:'capac',l:'Capacitação'}];
+  const tabsHTML=tabDefs.map(t=>`<div class="painel-tab${S.painelTab===t.k?' active':''}" onclick="renderPainel('${t.k}')">${t.l}</div>`).join('');
+
+  /* ── Detail content ── */
+  let detailHTML='';
+
+  if(S.painelTab==='brazzo'){
+    const sorted=[...brData].sort((a,b)=>(b.real/b.obj)-(a.real/a.obj));
+    const totalObjFmt=`R$ ${(bTotal/1000).toFixed(0)}k`;
+    const totalRealFmt=`R$ ${(bReal/1000).toFixed(0)}k`;
+    detailHTML=`
+      <div class="painel-summary-bar">
+        <div class="psb-item"><div class="psb-val" style="color:var(--green)">${bPct}%</div><div class="psb-label">Atingimento geral</div></div>
+        <div class="psb-div"></div>
+        <div class="psb-item"><div class="psb-val">${totalRealFmt}</div><div class="psb-label">Faturado no mês</div></div>
+        <div class="psb-div"></div>
+        <div class="psb-item"><div class="psb-val">${totalObjFmt}</div><div class="psb-label">Objetivo do mês</div></div>
+        <div class="psb-div"></div>
+        <div class="psb-item"><div class="psb-val" style="color:var(--blue)">${bAcima}</div><div class="psb-label">Clientes no obj.</div></div>
+        <div class="psb-div"></div>
+        <div class="psb-item"><div class="psb-val" style="color:var(--red)">${brData.length-bAcima}</div><div class="psb-label">Abaixo do obj.</div></div>
+      </div>
+      ${sorted.map(d=>{
+        const c=CLIENTS.find(x=>x.id===d.id);
+        const p=Math.round(d.real/d.obj*100);
+        const col=pctColor(p);
+        return`<div class="ind-row">
+          <div class="ind-name">${c?c.nome:d.id}</div>
+          <div class="ind-bar-wrap">
+            <div class="ind-bar"><div class="ind-bar-fill" style="width:${Math.min(p,100)}%;background:${col}"></div></div>
+            <div class="ind-pct" style="color:${col}">${p}%</div>
+          </div>
+          <div class="ind-vals">R$ ${(d.real/1000).toFixed(1)}k / R$ ${(d.obj/1000).toFixed(0)}k</div>
+          <span class="ind-tag" style="background:${pctBg(p)};color:${col}">${pctLabel(p)}</span>
+        </div>`;
+      }).join('')}`;
+  }
+
+  if(S.painelTab==='mobato'){
+    const sorted=[...moData].sort((a,b)=>b.real-a.real);
+    const avgReal=mAvgReal;
+    detailHTML=`
+      <div class="painel-summary-bar">
+        <div class="psb-item"><div class="psb-val" style="color:${pctColor(mPct)}">${mPct}%</div><div class="psb-label">Atingimento geral</div></div>
+        <div class="psb-div"></div>
+        <div class="psb-item"><div class="psb-val">${avgReal}%</div><div class="psb-label">Utilização média</div></div>
+        <div class="psb-div"></div>
+        <div class="psb-item"><div class="psb-val">80%</div><div class="psb-label">Objetivo</div></div>
+        <div class="psb-div"></div>
+        <div class="psb-item"><div class="psb-val" style="color:var(--green)">${mOk}</div><div class="psb-label">Clientes no obj.</div></div>
+        <div class="psb-div"></div>
+        <div class="psb-item"><div class="psb-val" style="color:var(--red)">${moData.length-mOk}</div><div class="psb-label">Abaixo do obj.</div></div>
+      </div>
+      ${sorted.map(d=>{
+        const c=CLIENTS.find(x=>x.id===d.id);
+        const p=d.real;const col=pctColor(p>=d.obj?100:Math.round(p/d.obj*100));
+        const ating=Math.round(p/d.obj*100);
+        return`<div class="ind-row">
+          <div class="ind-name">${c?c.nome:d.id}</div>
+          <div class="ind-bar-wrap">
+            <div class="ind-bar" style="position:relative">
+              <div class="ind-bar-fill" style="width:${Math.min(p,100)}%;background:${pctColor(p>=80?100:ating)}"></div>
+              <div style="position:absolute;top:0;left:${d.obj}%;height:100%;width:2px;background:var(--text);opacity:.25;border-radius:1px"></div>
+            </div>
+            <div class="ind-pct" style="color:${pctColor(ating)}">${p}%</div>
+          </div>
+          <div class="ind-vals">Real ${p}% · Obj ${d.obj}%</div>
+          <span class="ind-tag" style="background:${pctBg(ating)};color:${pctColor(ating)}">${pctLabel(ating)}</span>
+        </div>`;
+      }).join('')}`;
+  }
+
+  if(S.painelTab==='relac'){
+    const sorted=[...RELAC_DATA].sort((a,b)=>(b.ok?1:0)-(a.ok?1:0)||(b.realizado/b.requerido)-(a.realizado/a.requerido));
+    detailHTML=`
+      <div class="painel-summary-bar">
+        <div class="psb-item"><div class="psb-val" style="color:${pctColor(rPct)}">${rPct}%</div><div class="psb-label">Conformidade</div></div>
+        <div class="psb-div"></div>
+        <div class="psb-item"><div class="psb-val" style="color:var(--green)">${rOk}</div><div class="psb-label">Em conformidade</div></div>
+        <div class="psb-div"></div>
+        <div class="psb-item"><div class="psb-val" style="color:var(--red)">${RELAC_DATA.length-rOk}</div><div class="psb-label">Pendentes</div></div>
+        <div class="psb-div"></div>
+        <div class="psb-item"><div class="psb-val">${RELAC_DATA.reduce((s,d)=>s+d.realizado,0)}</div><div class="psb-label">Interações no mês</div></div>
+      </div>
+      ${sorted.map(d=>{
+        const c=CLIENTS.find(x=>x.id===d.id);
+        const p=Math.round(Math.min(d.realizado/d.requerido,1)*100);
+        const col=d.ok?'var(--green)':p>0?'var(--amber)':'var(--red)';
+        return`<div class="ind-row">
+          <div class="ind-name">${c?c.nome:d.id}</div>
+          <div class="ind-bar-wrap">
+            <div class="ind-bar"><div class="ind-bar-fill" style="width:${p}%;background:${col}"></div></div>
+            <div class="ind-pct" style="color:${col}">${d.realizado}/${d.requerido}</div>
+          </div>
+          <div class="ind-vals" style="font-size:11px">${d.tipo} · ${d.ultima}</div>
+          <span class="ind-tag" style="background:${d.ok?'var(--green-dim)':p>0?'var(--amber-dim)':'var(--red-dim)'};color:${col}">${d.ok?'Conforme':d.realizado>0?'Parcial':'Pendente'}</span>
+        </div>`;
+      }).join('')}`;
+  }
+
+  if(S.painelTab==='capac'){
+    const statusIcon={concluido:'✅',andamento:'🔄',nao_iniciado:'⬜'};
+    const statusLabel={concluido:'Concluído',andamento:'Em progresso',nao_iniciado:'Não iniciado'};
+    const statusColor={concluido:'var(--green)',andamento:'var(--amber)',nao_iniciado:'var(--muted)'};
+    const statusBg={concluido:'var(--green-dim)',andamento:'var(--amber-dim)',nao_iniciado:'var(--surface2)'};
+    detailHTML=`
+      <div class="painel-summary-bar">
+        <div class="psb-item"><div class="psb-val" style="color:${pctColor(cPct)}">${cPct}%</div><div class="psb-label">Conclusão geral</div></div>
+        <div class="psb-div"></div>
+        <div class="psb-item"><div class="psb-val" style="color:var(--green)">${cConc}</div><div class="psb-label">Concluídos</div></div>
+        <div class="psb-div"></div>
+        <div class="psb-item"><div class="psb-val" style="color:var(--amber)">${cAnda}</div><div class="psb-label">Em progresso</div></div>
+        <div class="psb-div"></div>
+        <div class="psb-item"><div class="psb-val" style="color:var(--muted)">${CAPAC_DATA.total-cConc-cAnda}</div><div class="psb-label">Não iniciados</div></div>
+        <div class="psb-div"></div>
+        <div class="psb-item"><div class="psb-val">${CAPAC_DATA.total}</div><div class="psb-label">Total de módulos</div></div>
+      </div>
+      <div style="margin-bottom:14px">
+        <div class="ind-bar" style="height:10px">
+          <div style="display:flex;height:100%;overflow:hidden;border-radius:4px">
+            <div style="width:${cConc/CAPAC_DATA.total*100}%;background:var(--green);transition:width .5s"></div>
+            <div style="width:${cAnda/CAPAC_DATA.total*100}%;background:var(--amber);transition:width .5s"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:16px;margin-top:6px;font-size:11px;color:var(--muted)">
+          <span><span style="color:var(--green);font-weight:600">■</span> Concluído</span>
+          <span><span style="color:var(--amber);font-weight:600">■</span> Em progresso</span>
+          <span><span style="color:var(--surface2);font-weight:600;text-shadow:0 0 0 1px var(--border)">■</span> Não iniciado</span>
+        </div>
+      </div>
+      <div class="capac-grid">
+        ${CAPAC_DATA.modulos.map(m=>`
+          <div class="capac-item">
+            <div class="capac-icon" style="background:${statusBg[m.status]}">${statusIcon[m.status]}</div>
+            <div class="capac-body">
+              <div class="capac-nome" title="${m.nome}">${m.nome}</div>
+              <div class="capac-meta">${m.cat} · ${m.data}</div>
+            </div>
+            <span class="ind-tag" style="background:${statusBg[m.status]};color:${statusColor[m.status]}">${statusLabel[m.status]}</span>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  /* ── Filtro de período ── */
+  const mesOpts=MESES_NOME.map((n,i)=>`<option value="${i+1}" ${S.painelMes===i+1?'selected':''}>${n}</option>`).join('');
+  const anoOpts=[2025,2026].map(a=>`<option value="${a}" ${S.painelAno===a?'selected':''}>${a}</option>`).join('');
+  const periodoLabel=`${MESES_NOME[S.painelMes-1]} / ${S.painelAno}`;
+  const filterHTML=`
+    <div class="painel-filter">
+      <span class="pf-label">Período:</span>
+      <select class="pf-sel" onchange="setPainelPeriodo(this.value,document.getElementById('pf-ano').value)">${mesOpts}</select>
+      <select class="pf-sel" id="pf-ano" style="max-width:82px" onchange="setPainelPeriodo(document.querySelector('.pf-sel').value,this.value)">${anoOpts}</select>
+    </div>`;
+
+  document.getElementById('view-painel').innerHTML=`
+    ${filterHTML}
+    <div class="painel-gauges">${gaugesHTML}</div>
+    <div class="painel-tabs">${tabsHTML}</div>
+    <div class="painel-detail">${detailHTML}</div>`;
+}
+
+/* ════════════════════════════════════════════════
+   DRAG & DROP
+════════════════════════════════════════════════ */
+let _dCard=null, _dPhase=null, _dVisitId=null, _dVisitDate=null;
+
+/* ─── Kanban cards ─── */
+function cardDragStart(e, clientId, phase){
+  _dCard=clientId; _dPhase=phase;
+  e.dataTransfer.effectAllowed='move';
+  e.dataTransfer.setData('text/plain', clientId);
+  setTimeout(()=>{ const el=document.querySelector(`[ondragstart*="'${clientId}'"]`); if(el) el.classList.add('dragging'); }, 0);
+}
+function cardDragEnd(e){
+  e.target.classList.remove('dragging');
+  document.querySelectorAll('.drag-over').forEach(el=>el.classList.remove('drag-over'));
+}
+function colDragOver(e){
+  e.preventDefault();
+  e.dataTransfer.dropEffect='move';
+  e.currentTarget.classList.add('drag-over');
+}
+function colDragLeave(e){
+  if(!e.currentTarget.contains(e.relatedTarget))
+    e.currentTarget.classList.remove('drag-over');
+}
+function colDrop(e, colKey, phase){
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if(!_dCard) return;
+  // Só permite mover dentro da mesma fase
+  if(_dPhase!==phase){ _dCard=null; _dPhase=null; return; }
+  if(phase==='manutencao'){
+    S.bandOverride[_dCard]=colKey;
+  } else {
+    S.stageOverride[_dCard]=colKey;
+  }
+  _dCard=null; _dPhase=null;
+  renderGestao(phase);
+}
+
+/* ─── Roteiro visits ─── */
+function visitDragStart(e, dateKey, visitId){
+  _dVisitId=visitId; _dVisitDate=dateKey;
+  e.dataTransfer.effectAllowed='move';
+  e.dataTransfer.setData('text/plain', String(visitId));
+  setTimeout(()=>e.target.classList.add('dragging'), 0);
+}
+function visitDrop(e, targetDate){
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if(!_dVisitId || !_dVisitDate) return;
+  if(_dVisitDate===targetDate){ _dVisitId=null; _dVisitDate=null; return; }
+  const src=S.roteiro[_dVisitDate]||[];
+  const visit=src.find(v=>v.id===_dVisitId);
+  if(!visit){ _dVisitId=null; _dVisitDate=null; return; }
+  S.roteiro[_dVisitDate]=src.filter(v=>v.id!==_dVisitId);
+  if(!S.roteiro[targetDate]) S.roteiro[targetDate]=[];
+  S.roteiro[targetDate].push(visit);
+  _dVisitId=null; _dVisitDate=null;
+  renderRoteiro();
+}
+
+/* ════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════ */
+document.getElementById('today-label').textContent='Sex, 15/05/2026';
+navigate('dashboard');
+</script>
+</body>
+</html>
